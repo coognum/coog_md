@@ -1,0 +1,26 @@
+# Obsidian per-device state
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache/
+.obsidian/plugins/
+.obsidian/themes/
+
+# Secrets and local environment
+.secrets/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS/editor/temp files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+~$*
+
+# Raw transient imports (keep the directory documentation)
+.raw/*
+!.raw/README.md

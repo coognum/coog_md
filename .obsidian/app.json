@@ -1,0 +1,9 @@
+{
+  "spellcheck": true,
+  "strictLineBreaks": true,
+  "newFileLocation": "folder",
+  "newFileFolderPath": "wiki/inbox",
+  "alwaysUpdateLinks": true,
+  "attachmentFolderPath": "_attachments",
+  "useMarkdownLinks": true
+}
