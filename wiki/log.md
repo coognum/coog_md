@@ -5,10 +5,41 @@ title: 知识库维护日志
 
 # 维护日志
 
+## 2026-12-13
+
+- 将 [Grace 项目](../grace/index.md)移至仓库根目录，集中整理[专利与技术交底书](../grace/patents/index.md)，保留 Wiki 来源记录。
+
+- 将 [Grace 笔记](../grace/index.md)按技术主题归档，将 BootROM 调试、PHY 和 eFuse 访问资料归入 [JTAG 调试](../grace/jtag/index.md)，并同步脚本、图片和来源链接。
+
+## 2026-11-25
+
+- 更新 [GraceC TRACE32 JTAG 使用方式](../grace/jtag/trace32%20jtag使用方式.md)，补充 PowerDebug 占用与 `AUTOCONNECT`、ELF 加载、Attach 后定位与单步、`Data.dump` 内存查看和修改方法。
+
+## 2026-11-10
+
+- 补充 [GraceC TRACE32 JTAG 使用方式](../grace/jtag/trace32%20jtag使用方式.md)，记录适配器配置、板级接线、IMC/CP 停核调试及 SOC 脚本入口。
+
+- 补充 [GraceC 第三组 SOC JTAG 访问 PHY](../grace/jtag/Trace32%20JTAG访问PHY技术指南.md)，记录 PHY 选路、BYPASS 探测和 UCIe CSR 读流程，并附 TRACE32 脚本。
+
+- 补充 [Grace IMC BootROM JTAG 调试](../grace/jtag/jtag调试bootrom.md)，记录 TRACE32 接入、启动汇编与 `br_main` 的 PC 判定，以及复位后用硬件断点复现的方法。地址已与反汇编清单核对，板级参数待实机验证。
+
+## 2026-09-08
+
+- 新增 [IMC2Host Memory 方案与验证](../grace/memory/IMC2Host-Memory方案与验证.md)，整理 Host coherent DMA 分配、完整 DMA 地址与 bit48 路由、IMC 双向验证和故障定位；来源结论标记为待源码及目标板核实。
+- 新增 [IMC2Host Memory 共享会话摘要](sources/imc2host-memory-chat-summary.md)，记录分享页来源、关键事实和未验证边界。
+
+## 2026-09-05
+
+- 对 Flash Entry Table 交底书完成全文表述优化：分离通用机制与具体实施参数，同步五张图，另存新版 Word/Markdown 并保留前版。
+
+- 完成 [Flash Entry Table 专利修订](../grace/patents/flash-entry-patent.md)，新增带时间戳的 Word/Markdown 与五张可编辑图；保留旧稿。
+- 记录[源码核对与公开技术检索边界](sources/flash-entry-code-review.md)，不复制内部源码及 Excel 原件；区分静态代码证据、布局推导与未验证效果。
+
 ## 2026-08-05
 
 - 新增 Grace 笔记分区及 BootROM、Load、Firmware 分类导航；
 - 收录 TRACE32 JTAG 访问 eFuse 技术指南，并接入 Wiki 与 Firmware 索引。
+- 迁移 OpenJTAG/OpenOCD 调试笔记及 3 张配图，标记为 `unverified` 并接入 Firmware 索引。
 
 ## 2026-08-04
 

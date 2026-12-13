@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1000" viewBox="0 0 1300 1000">
+<rect width="1300" height="100%" fill="white"/>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#333"/></marker></defs>
+<text x="40" y="48" fill="#222" font-family="Microsoft YaHei" font-size="34">图 2  配置镜像的分层结构与定位关系</text>
+<text x="40" y="96" fill="#222" font-family="Microsoft YaHei" font-size="23">示意不按字节比例绘制；偏移均为相对偏移，地址基准不可混用。</text>
+<rect x="40" y="150" width="565" height="170" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="196" fill="#222" font-family="Microsoft YaHei" font-size="27">全局目录：位于镜像有效载荷起点</text>
+<text x="58" y="235" fill="#222" font-family="Microsoft YaHei" font-size="23">目录控制信息与全局校验信息</text>
+<text x="58" y="269" fill="#222" font-family="Microsoft YaHei" font-size="23">有效产品目录项：描述各产品配置区</text>
+<text x="58" y="303" fill="#222" font-family="Microsoft YaHei" font-size="23">记录容量与头部预留空间由格式确定</text>
+<rect x="40" y="380" width="565" height="170" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="426" fill="#222" font-family="Microsoft YaHei" font-size="27">产品 A 配置区</text>
+<text x="58" y="465" fill="#222" font-family="Microsoft YaHei" font-size="23">前部为模块索引集合</text>
+<text x="58" y="499" fill="#222" font-family="Microsoft YaHei" font-size="23">随后为预留空间和模块数据</text>
+<text x="58" y="533" fill="#222" font-family="Microsoft YaHei" font-size="23">占用长度可按预设步长取整</text>
+<rect x="40" y="620" width="565" height="135" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="666" fill="#222" font-family="Microsoft YaHei" font-size="27">产品 B 配置区</text>
+<text x="58" y="705" fill="#222" font-family="Microsoft YaHei" font-size="23">起点根据前一产品占用长度确定</text>
+<text x="58" y="739" fill="#222" font-family="Microsoft YaHei" font-size="23">各产品分别组织所属模块</text>
+<path d="M320 320 L320 380" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M320 550 L320 620" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="720" y="150" width="540" height="170" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="738" y="196" fill="#222" font-family="Microsoft YaHei" font-size="27">产品内部：模块索引集合</text>
+<text x="738" y="235" fill="#222" font-family="Microsoft YaHei" font-size="23">各项描述模块位置、长度及校验信息</text>
+<text x="738" y="269" fill="#222" font-family="Microsoft YaHei" font-size="23">有效项数量与记录大小由格式确定</text>
+<text x="738" y="303" fill="#222" font-family="Microsoft YaHei" font-size="23">集合校验信息保存于产品目录项</text>
+<rect x="720" y="380" width="540" height="130" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="738" y="426" fill="#222" font-family="Microsoft YaHei" font-size="27">产品内部：可选预留空间</text>
+<text x="738" y="465" fill="#222" font-family="Microsoft YaHei" font-size="23">隔开索引集合与模块数据区域</text>
+<text x="738" y="499" fill="#222" font-family="Microsoft YaHei" font-size="23">首模块位置由布局规则确定</text>
+<rect x="720" y="570" width="540" height="170" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="738" y="616" fill="#222" font-family="Microsoft YaHei" font-size="27">产品内部：模块数据</text>
+<text x="738" y="655" fill="#222" font-family="Microsoft YaHei" font-size="23">模块 A → 模块 B → 后续模块</text>
+<text x="738" y="689" fill="#222" font-family="Microsoft YaHei" font-size="23">连续排布时使用各模块实际长度</text>
+<text x="738" y="723" fill="#222" font-family="Microsoft YaHei" font-size="23">后续偏移按前一模块实际长度推进</text>
+<path d="M990 320 L990 380" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M990 510 L990 570" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M605 460 L660 460 L660 230 L720 230" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="40" y="827" fill="#222" font-family="Microsoft YaHei" font-size="24">产品偏移：相对镜像起点；模块偏移：相对所属产品配置区起点。</text>
+<text x="40" y="876" fill="#222" font-family="Microsoft YaHei" font-size="23">产品占用长度取整与产品起始地址对齐是不同的布局条件。</text>
+<text x="40" y="925" fill="#222" font-family="Microsoft YaHei" font-size="23">图示表达相对寻址及连续排布方式；具体容量、记录大小和步长见实施例。</text>
+</svg>

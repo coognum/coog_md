@@ -1,15 +1,23 @@
 ---
 type: dashboard
 title: 近期上下文
-updated: 2026-08-05
+updated: 2026-11-25
 ---
 
 # 近期上下文
 
 ## 当前重点
 
+- [GraceC TRACE32 JTAG 使用方式](../grace/jtag/trace32%20jtag使用方式.md)汇总 PowerDebug 配置与占用处理、ELF/符号加载、Attach 单步、Data.dump、目标接线和三组 JTAG 调试。
+
+- [GraceC 第三组 SOC JTAG 访问 PHY](../grace/jtag/Trace32%20JTAG访问PHY技术指南.md)整理了选路、TAP 探测和 UCIe CSR 读脚本，待目标板验证。
+
+- [Grace IMC BootROM JTAG 调试](../grace/jtag/jtag调试bootrom.md)整理了 TRACE32 接入、读取 PC 和启动阶段判定步骤，地址已与反汇编清单核对，待目标平台实测。
+- [IMC2Host Memory 方案与验证](../grace/memory/IMC2Host-Memory方案与验证.md)：已整理 Host coherent DMA buffer、IMC 双向访问、地址换算和故障定位流程，待目标板实测；
+- [Grace 专利与技术交底书](../grace/patents/index.md)
+- [Flash Entry Table 专利修订](../grace/patents/flash-entry-patent.md)：已完成全文概括化及五图同步，具体参数集中到实施例，保留基础实现与增强设计边界；
 - 完成知识库初始化；
-- 建立 Grace 固件调试知识入口并维护 TRACE32 eFuse 技术指南；
+- 建立 Grace 固件调试知识入口，维护 TRACE32 eFuse 技术指南与 OpenJTAG/OpenOCD 调试笔记；
 - 创建第一个真实主题页并补充可靠来源；
 - 连接 GitHub 远端并完成一次受审查的同步。
 

@@ -9,8 +9,9 @@ status: active
 ## 开始阅读
 
 - [近期上下文](hot.md)
+- [Grace 专利与技术交底书](../grace/patents/index.md)
 - [主题知识](topics/index.md)
-- [Grace 笔记](grace/index.md)
+- [Grace 笔记](../grace/index.md)
 - [待整理收件箱](inbox/index.md)
 - [来源与证据](sources/index.md)
 - [AI 协作区](ai/index.md)

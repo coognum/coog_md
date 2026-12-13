@@ -1,0 +1,158 @@
+; Synopsys PCIe 5 PHY x4 SS 5LPE, one selected TAP with cr_para_sel=0.
+; Usage:
+;   DO pcie_phy_jtag.cmm IDCODE
+;   DO pcie_phy_jtag.cmm READ <0x0000..0xFFFF>
+;   DO pcie_phy_jtag.cmm WRITE <0x0000..0xFFFF> <0x0000..0xFFFF>
+; All modes require one selected IEEE 1149.1 TAP. Keep broadcast disabled.
+
+PRIVATE &mode &arg1 &arg2 &extra &locked &result
+PRIVATE &address
+PRIVATE &data &frame &raw18
+&locked=0.
+ON ERROR JUMPTO InputError
+ENTRY &mode &arg1 &arg2 &extra
+&mode=STRing.UPpeR("&mode")
+IF "&extra"!=""
+    GOTO InputError
+
+IF "&mode"=="IDCODE"
+(
+    IF ("&arg1"!="")||("&arg2"!="")
+        GOTO InputError
+)
+ELSE IF ("&mode"=="READ")||("&mode"=="WRITE")
+(
+    IF STRing.UPpeR(STRing.MID("&arg1",0.,2.))!="0X"
+        GOTO InputError
+    &address=&arg1
+    IF (&address<0x0)||(&address>0xFFFF)
+        GOTO InputError
+    IF "&mode"=="WRITE"
+    (
+        IF STRing.UPpeR(STRing.MID("&arg2",0.,2.))!="0X"
+            GOTO InputError
+        &data=&arg2
+        IF (&data<0x0)||(&data>0xFFFF)
+            GOTO InputError
+    )
+    ELSE IF "&arg2"!=""
+        GOTO InputError
+)
+ELSE
+    GOTO InputError
+
+ON ERROR JUMPTO ScriptError
+SYStem.Mode Down
+SYStem.JtagClock 25.kHz
+JTAG.USECLOCK ON
+JTAG.PARKSTATE RTI
+JTAG.LOCK
+&locked=1.
+JTAG.PIN ENable
+JTAG.SHIFTTMS 1 1 1 1 1 0
+
+IF "&mode"=="IDCODE"
+(
+    GOSUB SetIR "%Byte 0x01"
+    GOSUB ScanDR "%Long 0x0"
+    RETURNVALUES &result
+    PRINT "PCIe PHY IDCODE=0x"+FORMAT.HEX(8,&result)
+    GOTO Finish
+)
+
+; Synopsys PCIe 5 PHY x4 SS 5LPE Databook 2.03a_cust5, section 4.14.2.
+IF "&mode"=="READ"
+(
+    GOSUB SetIR "%Byte 0x31"
+    &frame=0x30000 | &address
+    GOSUB ScanCRSEL "&frame"
+    ; 128 actual TCK edges at TMS=0 after Update-DR.
+    JTAG.SHIFTTMS %Long 0x0 0x0 0x0 0x0
+    GOSUB ScanCRSEL "0x20000"
+    RETURNVALUES &raw18
+    ; TDO payload placement is inferred and pending hardware validation.
+    &result=&raw18 & 0xFFFF
+    PRINT "PCIe PHY CR[0x"+FORMAT.HEX(4,&address)+"]=0x"+FORMAT.HEX(4,&result)
+    PRINT "CRSEL TDO=0x"+FORMAT.HEX(5,&raw18)
+    GOTO Finish
+)
+
+IF "&mode"=="WRITE"
+(
+    GOSUB SetIR "%Byte 0x31"
+    GOSUB ScanCRSEL "&address"
+    &frame=0x10000 | &data
+    GOSUB ScanCRSEL "&frame"
+    JTAG.SHIFTTMS %Long 0x0 0x0 0x0 0x0
+    &result=0.
+    PRINT "PCIe PHY WRITE issued: CR[0x"+FORMAT.HEX(4,&address)+"]=0x"+FORMAT.HEX(4,&data)
+    GOTO Finish
+)
+
+Finish:
+GOSUB Release
+ON ERROR
+ENDDO &result
+
+ScriptError:
+ON ERROR CONTinue
+IF &locked==1.
+(
+    JTAG.SHIFTTMS 1 1 1 1 1 0
+    GOSUB Release
+)
+ON ERROR
+PRINT %ERROR "PCIe PHY JTAG command failed. Check target mux, TDO, clock and reset."
+ENDDO
+
+InputError:
+ON ERROR
+PRINT %ERROR "Usage: IDCODE | READ <0xaddr> | WRITE <0xaddr> <0xdata>"
+ENDDO
+
+SUBROUTINE SetIR
+(
+    PRIVATE &tdi_pattern
+    PARAMETERS &tdi_pattern
+    JTAG.SHIFTTMS 1 1 0 0
+    JTAG.SHIFTREG &tdi_pattern
+    JTAG.SHIFTTMS 1 0
+    RETURN
+)
+
+SUBROUTINE ScanDR
+(
+    PRIVATE &tdi_pattern &tdo
+    PARAMETERS &tdi_pattern
+    JTAG.SHIFTTMS 1 0 0
+    JTAG.SHIFTREG &tdi_pattern
+    &tdo=JTAG.SHIFT()
+    JTAG.SHIFTTMS 1 0
+    RETURN "&tdo"
+)
+
+SUBROUTINE ScanCRSEL
+(
+    PRIVATE &value &pattern &tdo
+    PARAMETERS &value
+    &pattern=""
+    RePeaT 18.
+    (
+        IF (&value & 0x1)==0x0
+            &pattern="&pattern"+" 0"
+        ELSE
+            &pattern="&pattern"+" 1"
+        &value=&value>>1.
+    )
+    GOSUB ScanDR "&pattern"
+    RETURNVALUES &tdo
+    RETURN "&tdo"
+)
+
+SUBROUTINE Release
+(
+    JTAG.PIN TMS 0
+    JTAG.PIN TDI 0
+    JTAG.UNLOCK
+    RETURN
+)

@@ -1,0 +1,173 @@
+; C2C PHY: ZeusCORE100 SF5 Altaria x4, datasheet v1.0.0, section 9.3.
+; Route TDI/TDO/TMS/TCK to one selected PHY TAP before running.
+; DO C2C_phy_jtag.cmm IDCODE
+; DO C2C_phy_jtag.cmm READ <csr_address>
+; DO C2C_phy_jtag.cmm WRITE <csr_address> <data>
+; DO C2C_phy_jtag.cmm INIT_READ <csr_address>
+; DO C2C_phy_jtag.cmm INIT_WRITE <csr_address> <data>
+; Use 0x-prefixed 32-bit hexadecimal address and data.
+; READ/WRITE assume the PHY is already configured for JTAG CSR access.
+; INIT_* reset the APB interface, CSRs and PHY, and leave JTAG as CSR master.
+; Initialization assumptions follow the field descriptions in 9.3.3.
+
+PRIVATE &mode &addrarg &dataarg &extra &addr &data &wr &init &locked
+PRIVATE &raw &result &bitnum
+&locked=0.
+&init=0.
+&wr=0
+&data=0x0
+
+ON ERROR JUMPTO Usage
+ENTRY &mode &addrarg &dataarg &extra
+&mode=STRing.UPpeR("&mode")
+IF "&extra"!=""
+    GOTO Usage
+
+IF ("&mode"=="INIT_READ")||("&mode"=="INIT_WRITE")
+    &init=1.
+IF ("&mode"=="WRITE")||("&mode"=="INIT_WRITE")
+    &wr=1
+
+IF "&mode"=="IDCODE"
+(
+    IF ("&addrarg"!="")||("&dataarg"!="")
+        GOTO Usage
+)
+ELSE
+(
+    IF ("&mode"!="READ")&&("&mode"!="INIT_READ")&&(&wr==0)
+        GOTO Usage
+    IF STRing.UPpeR(STRing.MID("&addrarg",0.,2.))!="0X"
+        GOTO Usage
+    &addr=&addrarg
+    IF (&addr<0x0)||(&addr>0xFFFFFFFF)
+        GOTO Usage
+    IF &wr==1
+    (
+        IF STRing.UPpeR(STRing.MID("&dataarg",0.,2.))!="0X"
+            GOTO Usage
+        &data=&dataarg
+        IF (&data<0x0)||(&data>0xFFFFFFFF)
+            GOTO Usage
+    )
+    ELSE
+        IF "&dataarg"!=""
+            GOTO Usage
+)
+
+ON ERROR JUMPTO JtagError
+SYStem.Mode Down
+SYStem.JtagClock 25.kHz
+JTAG.USECLOCK ON
+JTAG.PARKSTATE RTI
+JTAG.LOCK
+&locked=1.
+JTAG.PIN ENable
+JTAG.SHIFTTMS 1 1 1 1 1 0
+
+IF "&mode"=="IDCODE"
+(
+    GOSUB SetIR "0 0 0 0"
+    GOSUB ScanDR "%Long 0x0"
+    RETURNVALUES &result
+    PRINT "PHY IDCODE = 0x"+FORMAT.HEX(8,&result)
+    GOTO Finish
+)
+
+IF &init==1.
+(
+    ; APB_RESET is active high per field table. The example reverses 0/1.
+    GOSUB SetIR "0 0 1 0"
+    GOSUB ScanDR "1"
+    JTAG.SHIFTTMS 0 0 0 0 0 0 0 0
+    GOSUB ScanDR "0"
+
+    ; APB_CONTROL uses three documented fields despite the size line.
+    ; Values 1 -> 5 -> 7 select JTAG master, JTAG clock, then release CSR reset.
+    GOSUB SetIR "1 0 1 0"
+    GOSUB ScanDR "1 0 0"
+    GOSUB ScanDR "1 0 1"
+    GOSUB ScanDR "1 1 1"
+
+    ; Keep POR BUMP disabled and drive active-low reset via bit 1.
+    ; The example's value 1 would hand reset control to the POR input.
+    GOSUB SetIR "1 1 1 0"
+    GOSUB ScanDR "0 0"
+    JTAG.SHIFTTMS 0 0 0 0 0 0 0 0
+    GOSUB ScanDR "0 1"
+    JTAG.SHIFTTMS 0 0 0 0 0 0 0 0
+)
+
+; IR 0x3, one 65-bit DR update. Last bit is the read/write flag.
+GOSUB SetIR "1 1 0 0"
+JTAG.SHIFTTMS 1 0 0
+JTAG.SHIFTTDI %Long &data &addr
+JTAG.SHIFTREG &wr
+JTAG.SHIFTTMS 1 0
+; Initial idle clock allowance, to be confirmed on target.
+JTAG.SHIFTTMS 0 0 0 0 0 0 0 0
+
+IF &wr==1
+(
+    PRINT "CSR write issued at 0x"+FORMAT.HEX(8,&addr)+" with 0x"+FORMAT.HEX(8,&data)
+    GOTO Finish
+)
+
+; CSR_READBACK sends bit 31 first. TRACE32 puts the first TDO bit at bit 0.
+GOSUB SetIR "0 1 1 0"
+GOSUB ScanDR "%Long 0x0"
+RETURNVALUES &raw
+&result=0x0
+&bitnum=0.
+WHILE &bitnum<32.
+(
+    &result=(&result<<1.)|(&raw & 0x1)
+    &raw=&raw>>1.
+    &bitnum=&bitnum+1.
+)
+PRINT "CSR[0x"+FORMAT.HEX(8,&addr)+"] = 0x"+FORMAT.HEX(8,&result)
+
+Finish:
+GOSUB SetIR "1 1 1 1"
+JTAG.UNLOCK
+ON ERROR
+IF &wr==1
+    ENDDO
+ENDDO &result
+
+JtagError:
+ON ERROR CONTinue
+IF &locked==1.
+(
+    JTAG.SHIFTTMS 1 1 1 1 1 0
+    JTAG.UNLOCK
+)
+ON ERROR
+PRINT %ERROR "PHY JTAG access failed. Check the TAP route and TRACE32 setup."
+ENDDO
+
+Usage:
+ON ERROR
+PRINT %ERROR "Usage: IDCODE | READ/INIT_READ <0xaddr> | WRITE/INIT_WRITE <0xaddr> <0xdata>"
+ENDDO
+
+SUBROUTINE SetIR
+(
+    PRIVATE &pattern
+    PARAMETERS &pattern
+    JTAG.SHIFTTMS 1 1 0 0
+    JTAG.SHIFTREG &pattern
+    JTAG.SHIFTTMS 1 0
+    RETURN
+)
+
+SUBROUTINE ScanDR
+(
+    PRIVATE &pattern &tdo
+    PARAMETERS &pattern
+    JTAG.SHIFTTMS 1 0 0
+    JTAG.SHIFTREG &pattern
+    &tdo=JTAG.SHIFT()
+    JTAG.SHIFTTMS 1 0
+    RETURN "&tdo"
+)

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1190" viewBox="0 0 1400 1190">
+<rect width="1400" height="1190" fill="white"/>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#333333"/></marker></defs>
+<text x="55" y="63" font-family="Microsoft YaHei" font-size="38" fill="#222222">分层 Flash 配置的生成与受控加载</text>
+<text x="55" y="108" font-family="Microsoft YaHei" font-size="25" fill="#222222">上级保存下级校验信息；通过本级检查后，才使用下级定位字段。</text>
+<text x="55" y="168" font-family="Microsoft YaHei" font-size="29" fill="#222222">生成端  从数据块向目录汇总 ↑</text>
+<text x="740" y="168" font-family="Microsoft YaHei" font-size="29" fill="#222222">加载端  从受限入口向配置验证 ↓</text>
+<rect x="55" y="200" width="610" height="160" fill="#F5F5F5" stroke="#444444" stroke-width="2"/>
+<text x="77" y="243" font-family="Microsoft YaHei" font-size="29" fill="#222222">G4  全局目录与产品目录项</text>
+<text x="77" y="283" font-family="Microsoft YaHei" font-size="24" fill="#222222">记录产品标识、产品范围和模块头集合 CRC</text>
+<text x="77" y="319" font-family="Microsoft YaHei" font-size="24" fill="#222222">计算全局目录 CRC，按类型绑定 Flash 分区</text>
+<rect x="740" y="200" width="610" height="160" fill="#F0F4F7" stroke="#444444" stroke-width="2"/>
+<text x="762" y="243" font-family="Microsoft YaHei" font-size="29" fill="#222222">S1  有界读取并验证全局目录</text>
+<text x="762" y="283" font-family="Microsoft YaHei" font-size="24" fill="#222222">先以已知分区边界限制固定头和目录读取</text>
+<text x="762" y="319" font-family="Microsoft YaHei" font-size="24" fill="#222222">目录 CRC 通过后，选择唯一产品目录项</text>
+<path d="M355 399 L355 364" stroke="#333333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1045 363 L1045 397" stroke="#333333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="55" y="400" width="610" height="160" fill="#F5F5F5" stroke="#444444" stroke-width="2"/>
+<text x="77" y="443" font-family="Microsoft YaHei" font-size="29" fill="#222222">G3  模块描述头集合</text>
+<text x="77" y="483" font-family="Microsoft YaHei" font-size="24" fill="#222222">记录模块标识、版本、数据偏移和长度</text>
+<text x="77" y="519" font-family="Microsoft YaHei" font-size="24" fill="#222222">记录数据 CRC；计算模块头集合 CRC</text>
+<rect x="740" y="400" width="610" height="160" fill="#F0F4F7" stroke="#444444" stroke-width="2"/>
+<text x="762" y="443" font-family="Microsoft YaHei" font-size="29" fill="#222222">S2  验证目标产品模块头集合</text>
+<text x="762" y="483" font-family="Microsoft YaHei" font-size="24" fill="#222222">先检查产品范围、数量及目录占用长度</text>
+<text x="762" y="519" font-family="Microsoft YaHei" font-size="24" fill="#222222">集合 CRC 通过后，选择唯一模块描述头</text>
+<path d="M355 599 L355 564" stroke="#333333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1045 563 L1045 597" stroke="#333333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="55" y="600" width="610" height="160" fill="#F5F5F5" stroke="#444444" stroke-width="2"/>
+<text x="77" y="643" font-family="Microsoft YaHei" font-size="29" fill="#222222">G2  各模块配置数据块</text>
+<text x="77" y="683" font-family="Microsoft YaHei" font-size="24" fill="#222222">按约定格式序列化产品的模块参数</text>
+<text x="77" y="719" font-family="Microsoft YaHei" font-size="24" fill="#222222">确定实际长度并计算数据 CRC</text>
+<rect x="740" y="600" width="610" height="160" fill="#F0F4F7" stroke="#444444" stroke-width="2"/>
+<text x="762" y="643" font-family="Microsoft YaHei" font-size="29" fill="#222222">S3  验证目标配置的暂存副本</text>
+<text x="762" y="683" font-family="Microsoft YaHei" font-size="24" fill="#222222">检查数据范围、版本及调用方容量</text>
+<text x="762" y="719" font-family="Microsoft YaHei" font-size="24" fill="#222222">读取至暂存区，对同一副本完成 CRC 检查</text>
+<path d="M355 799 L355 764" stroke="#333333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1045 763 L1045 797" stroke="#333333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="55" y="800" width="610" height="160" fill="#F5F5F5" stroke="#444444" stroke-width="2"/>
+<text x="77" y="843" font-family="Microsoft YaHei" font-size="29" fill="#222222">G1  产品与模块配置源</text>
+<text x="77" y="883" font-family="Microsoft YaHei" font-size="24" fill="#222222">产品 A：板级、内存、功耗</text>
+<text x="77" y="919" font-family="Microsoft YaHei" font-size="24" fill="#222222">产品 B：板级、功耗</text>
+<rect x="740" y="800" width="610" height="160" fill="#F0F4F7" stroke="#444444" stroke-width="2"/>
+<text x="762" y="843" font-family="Microsoft YaHei" font-size="29" fill="#222222">S4  发布配置并初始化硬件</text>
+<text x="762" y="883" font-family="Microsoft YaHei" font-size="24" fill="#222222">仅成功时返回有效配置及有效长度</text>
+<text x="762" y="919" font-family="Microsoft YaHei" font-size="24" fill="#222222">任一失败：返回错误，配置保持不可用</text>
+<text x="55" y="1055" font-family="Microsoft YaHei" font-size="25" fill="#222222">实线箭头表示处理顺序；左右对应框表示同一层数据的生成与验证关系。</text>
+<text x="55" y="1104" font-family="Microsoft YaHei" font-size="24" fill="#222222">方案补强建议（inferred）：固定入口限界、唯一标识检查、暂存副本验证后发布。</text>
+<text x="55" y="1144" font-family="Microsoft YaHei" font-size="23" fill="#222222">来源：20260903141722 原稿第 3.2.3—3.2.8 节；新增细节尚未核对实现代码。</text>
+</svg>

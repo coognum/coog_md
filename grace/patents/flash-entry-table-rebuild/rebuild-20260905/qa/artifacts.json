@@ -1,0 +1,62 @@
+[
+  {
+    "file": "一种多产品Flash配置镜像生成与逐级校验加载方法及系统_20260905130109.docx",
+    "bytes": 1341517,
+    "sha256": "b78316f33f2ddf2d2ef42369796b90f0bee00077aefad6aa733424341142d55d"
+  },
+  {
+    "file": "一种多产品Flash配置镜像生成与逐级校验加载方法及系统_20260905130109.md",
+    "bytes": 24894,
+    "sha256": "280f1ccd57bd63816c3d2649f9cbb6557547bcffd802093e58c24a45b5f90af9"
+  },
+  {
+    "file": "figures/fig-01-system.svg",
+    "bytes": 4914,
+    "sha256": "bd00c8706f3701a63d4f54dd50f9b2b350ffef80c6b6135763764ee634b851ba"
+  },
+  {
+    "file": "figures/fig-02-layout.svg",
+    "bytes": 4926,
+    "sha256": "cdab49aa53eb7859a604d64a68f179c1785a94e8c67c94208938dce8c9a2a606"
+  },
+  {
+    "file": "figures/fig-03-crc.svg",
+    "bytes": 4373,
+    "sha256": "4fa3825eaee654bcb6c02e5e92e79b7cebeed321338ebca006155ae4c781a8e8"
+  },
+  {
+    "file": "figures/fig-04-load.svg",
+    "bytes": 5461,
+    "sha256": "ec987d9875ed195ea505be7358e4993e100ad40f5f841b6cf127c3fd5f11f7a6"
+  },
+  {
+    "file": "figures/fig-05-rebuild.svg",
+    "bytes": 4130,
+    "sha256": "1af2ebf91ab29cffe10ac2b73e97828fea678f0679e46f2b2dedaf1c63d27f40"
+  },
+  {
+    "file": "figures/fig-01-system.png",
+    "bytes": 271070,
+    "sha256": "86fdc62ec000e0310e274c4a1fa50ab0b894dd780db63af74a4ce2c9929712a4"
+  },
+  {
+    "file": "figures/fig-02-layout.png",
+    "bytes": 295022,
+    "sha256": "2c50f32a3241da9a28cda69770550c555d7dfb4a0831902c19675814651ef363"
+  },
+  {
+    "file": "figures/fig-03-crc.png",
+    "bytes": 261825,
+    "sha256": "a6e381949dad0ece9fe97e2904cbe3e0c6da3f3f20f8d05c52508bacab26cd4c"
+  },
+  {
+    "file": "figures/fig-04-load.png",
+    "bytes": 258230,
+    "sha256": "98781547589b8dfcb1afabfb8e7c9390bbc841b3e629db68360fa4bbc47ea5ca"
+  },
+  {
+    "file": "figures/fig-05-rebuild.png",
+    "bytes": 271477,
+    "sha256": "1bed96eae2df9a32aa2939c40394a6fc8c5e43be151a990c4d57a1bf1b9bdcd5"
+  }
+]

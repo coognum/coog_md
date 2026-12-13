@@ -12,6 +12,8 @@
 
 ## 目录地图
 
+- `grace/`：Grace 项目技术笔记、调试脚本与验证记录；
+- `grace/patents/`：Grace 专利、交底书、版本资料与图源；
 - `wiki/topics/`：经过整理的 canonical 主题正文；
 - `wiki/inbox/`：尚未完成核实和归档的临时入口；
 - `wiki/sources/`：可检索的来源镜像与证据说明；

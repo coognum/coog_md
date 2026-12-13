@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="940" viewBox="0 0 1300 940">
+<rect width="1300" height="100%" fill="white"/>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#333"/></marker></defs>
+<text x="40" y="48" fill="#222" font-family="Microsoft YaHei" font-size="34">图 3  生成顺序与校验顺序的对应关系</text>
+<text x="40" y="96" fill="#222" font-family="Microsoft YaHei" font-size="23">各层校验具有对应对象；上级保存下级校验信息与定位描述。</text>
+<text x="40" y="154" fill="#222" font-family="Microsoft YaHei" font-size="28">生成端  自下而上</text>
+<text x="720" y="154" fill="#222" font-family="Microsoft YaHei" font-size="28">加载端  自上而下</text>
+<rect x="40" y="190" width="565" height="160" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="236" fill="#222" font-family="Microsoft YaHei" font-size="27">C3  全局目录校验信息</text>
+<text x="58" y="275" fill="#222" font-family="Microsoft YaHei" font-size="23">按格式排除自身校验字段</text>
+<text x="58" y="309" fill="#222" font-family="Microsoft YaHei" font-size="23">覆盖约定控制字段及有效产品目录项</text>
+<rect x="720" y="190" width="540" height="160" fill="#f0f4f7" stroke="#444" stroke-width="2"/>
+<text x="738" y="236" fill="#222" font-family="Microsoft YaHei" font-size="27">V1  验证全局目录副本</text>
+<text x="738" y="275" fill="#222" font-family="Microsoft YaHei" font-size="23">通过后取得目标产品目录项</text>
+<text x="738" y="309" fill="#222" font-family="Microsoft YaHei" font-size="23">按共同约定的产品选择规则取项</text>
+<path d="M320 397 L320 354" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M990 354 L990 397" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="400" width="565" height="160" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="446" fill="#222" font-family="Microsoft YaHei" font-size="27">C2  模块索引集合校验信息</text>
+<text x="58" y="485" fill="#222" font-family="Microsoft YaHei" font-size="23">覆盖同一产品的有效模块索引集合</text>
+<text x="58" y="519" fill="#222" font-family="Microsoft YaHei" font-size="23">结果保存在所属产品目录项</text>
+<rect x="720" y="400" width="540" height="160" fill="#f0f4f7" stroke="#444" stroke-width="2"/>
+<text x="738" y="446" fill="#222" font-family="Microsoft YaHei" font-size="27">V2  验证模块索引集合副本</text>
+<text x="738" y="485" fill="#222" font-family="Microsoft YaHei" font-size="23">通过后取得目标模块索引项</text>
+<text x="738" y="519" fill="#222" font-family="Microsoft YaHei" font-size="23">按共同约定的模块选择规则取项</text>
+<path d="M320 607 L320 564" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M990 564 L990 607" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="610" width="565" height="160" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="656" fill="#222" font-family="Microsoft YaHei" font-size="27">C1  模块数据校验信息</text>
+<text x="58" y="695" fill="#222" font-family="Microsoft YaHei" font-size="23">覆盖各模块的实际数据字节</text>
+<text x="58" y="729" fill="#222" font-family="Microsoft YaHei" font-size="23">结果保存在对应模块索引项</text>
+<rect x="720" y="610" width="540" height="160" fill="#f0f4f7" stroke="#444" stroke-width="2"/>
+<text x="738" y="656" fill="#222" font-family="Microsoft YaHei" font-size="27">V3  验证已读入 RAM 的数据</text>
+<text x="738" y="695" fill="#222" font-family="Microsoft YaHei" font-size="23">先检查实际长度满足接口要求</text>
+<text x="738" y="729" fill="#222" font-family="Microsoft YaHei" font-size="23">读取并校验数据，通过后返回成功</text>
+<text x="40" y="847" fill="#222" font-family="Microsoft YaHei" font-size="23">范围检查、版本判断和缓冲区发布方式可按实施需求进一步规定。</text>
+<text x="40" y="896" fill="#222" font-family="Microsoft YaHei" font-size="23">CRC 校验链用于数据损坏检测，不等同于具有信任根的认证链。</text>
+</svg>

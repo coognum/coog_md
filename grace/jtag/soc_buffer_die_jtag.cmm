@@ -1,0 +1,206 @@
+; -----------------------------------------------------------------------------
+; GraceC Buffer Die register access through JTAG2APB
+;
+; Prerequisites:
+;   1. Select the required Buffer Die TAP before running this script.
+;   2. Connect PowerDebug TDO to the selected Buffer Die JTAG2APB TDO.
+;   3. JTAG2APB IR width = 8 bits.
+;   4. APB address width = 18 bits; APB data width = 32 bits.
+;   5. Target reset is released and both JTAG/APB clocks are available.
+;
+; Usage:
+;   DO soc_buffer_die_jtag.cmm READ  0x00100
+;   DO soc_buffer_die_jtag.cmm WRITE 0x00100 0xA5A55A5A
+;
+; Protocol:
+;   IR 0x02: APB write; DR[49:18]=data, DR[17:0]=address
+;   IR 0x03: APB read address; DR[17:0]=address
+;   IR 0x04: APB read data; DR[31:0]=dummy/read data
+;
+; TRACE32 shifts LSB first. An APB write therefore shifts the 18-bit address
+; first, followed by the 32-bit data. An APB read is executed twice because
+; IR=0x04 returns the previous pipelined read result.
+; -----------------------------------------------------------------------------
+
+LOCAL &operation &address &data
+LOCAL &discard &result &bit_index
+
+ENTRY &operation &address &data
+
+&operation=STRing.UPpeR("&operation")
+&result=0x0
+
+IF ("&operation"!="READ")&&("&operation"!="WRITE")
+(
+  PRINT %ERROR "Usage:"
+  PRINT %ERROR "  DO soc_buffer_die_jtag.cmm READ  <18-bit-address>"
+  PRINT %ERROR "  DO soc_buffer_die_jtag.cmm WRITE <18-bit-address> <32-bit-data>"
+  ENDDO
+)
+
+IF "&address"==""
+(
+  PRINT %ERROR "Missing 18-bit register address."
+  ENDDO
+)
+
+IF (&address<0x0)||(&address>0x3FFFF)
+(
+  PRINT %ERROR "Address exceeds 18-bit range 0x00000..0x3FFFF: " &address
+  ENDDO
+)
+
+IF ("&operation"=="WRITE")&&("&data"=="")
+(
+  PRINT %ERROR "WRITE requires a 32-bit data value."
+  ENDDO
+)
+
+; Make sure an unexpected command error releases the JTAG port.
+ON ERROR GOTO JtagError
+
+; This is a custom JTAG2APB TAP, not a CPU debug-module transaction.
+SYStem.Mode Down
+SYStem.JtagClock 10KHz
+JTAG.USECLOCK ON
+JTAG.PARKSTATE RTI
+JTAG.LOCK
+JTAG.PIN ENable
+
+; Reset the TAP state machine and enter Run-Test/Idle.
+JTAG.SHIFTTMS 1 1 1 1 1 0
+
+IF "&operation"=="WRITE"
+(
+  ; Run-Test/Idle -> Shift-IR.
+  JTAG.SHIFTTMS 1 1 0 0
+  JTAG.SHIFTREG %Byte 0x02
+  JTAG.SHIFTTMS 1 0
+
+  ; Run-Test/Idle -> Shift-DR.
+  JTAG.SHIFTTMS 1 0 0
+
+  ; Shift address[17:0] LSB first while remaining in Shift-DR.
+  &bit_index=0.
+  WHILE &bit_index<18.
+  (
+    IF (((&address>>&bit_index)&0x1)==0x0)
+      JTAG.PIN TDI 0
+    ELSE
+      JTAG.PIN TDI 1
+    JTAG.SHIFTTMS 0
+    &bit_index=&bit_index+1.
+  )
+
+  ; Shift data[31:0] LSB first. SHIFTREG exits on the final data bit.
+  JTAG.SHIFTREG %Long &data
+  JTAG.SHIFTTMS 1 0
+
+  ; Supply explicit TCK edges for the APB state machine.
+  JTAG.SHIFTTMS 0 0 0 0 0 0 0 0
+
+  &result=&data
+  PRINT "BUFFER DIE WRITE [0x"+FORMAT.HEX(5,&address)+"] = 0x"+FORMAT.HEX(8,&data)
+)
+ELSE
+(
+  ; First pipelined read cycle: launch APB read and discard old read data.
+  JTAG.SHIFTTMS 1 1 0 0
+  JTAG.SHIFTREG %Byte 0x03
+  JTAG.SHIFTTMS 1 0
+
+  ; Shift the 18-bit APB address. The last address bit exits Shift-DR.
+  JTAG.SHIFTTMS 1 0 0
+  &bit_index=0.
+  WHILE &bit_index<17.
+  (
+    IF (((&address>>&bit_index)&0x1)==0x0)
+      JTAG.PIN TDI 0
+    ELSE
+      JTAG.PIN TDI 1
+    JTAG.SHIFTTMS 0
+    &bit_index=&bit_index+1.
+  )
+  IF (((&address>>17.)&0x1)==0x0)
+    JTAG.PIN TDI 0
+  ELSE
+    JTAG.PIN TDI 1
+  JTAG.SHIFTTMS 1
+  JTAG.SHIFTTMS 1 0
+
+  ; APB completion clocks in Run-Test/Idle.
+  JTAG.SHIFTTMS 0 0 0 0 0 0 0 0
+
+  ; IR=0x04: shift out the previous read result.
+  JTAG.SHIFTTMS 1 1 0 0
+  JTAG.SHIFTREG %Byte 0x04
+  JTAG.SHIFTTMS 1 0
+  JTAG.SHIFTTMS 1 0 0
+  JTAG.SHIFTREG %Long 0xFFFFFFFF
+  &discard=JTAG.SHIFT()
+  JTAG.SHIFTTMS 1 0
+
+  ; Second pipelined read cycle: return data for the requested APB address.
+  JTAG.SHIFTTMS 1 1 0 0
+  JTAG.SHIFTREG %Byte 0x03
+  JTAG.SHIFTTMS 1 0
+  JTAG.SHIFTTMS 1 0 0
+  &bit_index=0.
+  WHILE &bit_index<17.
+  (
+    IF (((&address>>&bit_index)&0x1)==0x0)
+      JTAG.PIN TDI 0
+    ELSE
+      JTAG.PIN TDI 1
+    JTAG.SHIFTTMS 0
+    &bit_index=&bit_index+1.
+  )
+  IF (((&address>>17.)&0x1)==0x0)
+    JTAG.PIN TDI 0
+  ELSE
+    JTAG.PIN TDI 1
+  JTAG.SHIFTTMS 1
+  JTAG.SHIFTTMS 1 0
+
+  JTAG.SHIFTTMS 0 0 0 0 0 0 0 0
+
+  JTAG.SHIFTTMS 1 1 0 0
+  JTAG.SHIFTREG %Byte 0x04
+  JTAG.SHIFTTMS 1 0
+  JTAG.SHIFTTMS 1 0 0
+  JTAG.SHIFTREG %Long 0xFFFFFFFF
+  &result=JTAG.SHIFT()
+  JTAG.SHIFTTMS 1 0
+
+  PRINT "BUFFER DIE READ  [0x"+FORMAT.HEX(5,&address)+"] = 0x"+FORMAT.HEX(8,&result)
+  PRINT "First pipelined value discarded: 0x"+FORMAT.HEX(8,&discard)
+)
+
+; Reset TAP, select all-ones BYPASS, and release the JTAG port.
+JTAG.SHIFTTMS 1 1 1 1 1 0
+JTAG.SHIFTTMS 1 1 0 0
+JTAG.SHIFTREG %Byte 0xFF
+JTAG.SHIFTTMS 1 0
+JTAG.PIN TMS 0
+JTAG.PIN TDI 0
+JTAG.UNLOCK
+
+ON ERROR
+ENDDO &result
+
+; -----------------------------------------------------------------------------
+; Error cleanup
+; -----------------------------------------------------------------------------
+JtagError:
+(
+  ON ERROR CONTinue
+  JTAG.SHIFTTMS 1 1 1 1 1 0
+  JTAG.PIN TMS 0
+  JTAG.PIN TDI 0
+  JTAG.UNLOCK
+  ON ERROR
+
+  PRINT %ERROR "Buffer Die JTAG2APB access failed. Check selected TAP and TDO,"
+  PRINT %ERROR "target power/reset/clock, 10 kHz TCK, and APB address decode."
+  ENDDO
+)

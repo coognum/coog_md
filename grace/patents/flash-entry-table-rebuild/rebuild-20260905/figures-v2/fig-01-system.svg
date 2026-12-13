@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1000" viewBox="0 0 1300 1000">
+<rect width="1300" height="100%" fill="white"/>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#333"/></marker></defs>
+<text x="40" y="48" fill="#222" font-family="Microsoft YaHei" font-size="34">图 1  多产品配置镜像的生成与加载</text>
+<text x="40" y="96" fill="#222" font-family="Microsoft YaHei" font-size="23">左侧为构建工具，右侧为设备；箭头表示数据或配置的传递。</text>
+<rect x="40" y="145" width="540" height="150" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="191" fill="#222" font-family="Microsoft YaHei" font-size="27">配置源与格式约定</text>
+<text x="58" y="230" fill="#222" font-family="Microsoft YaHei" font-size="23">产品清单、模块参数、字段定义</text>
+<text x="58" y="264" fill="#222" font-family="Microsoft YaHei" font-size="23">目录布局、编码与校验规则</text>
+<rect x="720" y="145" width="540" height="150" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="738" y="191" fill="#222" font-family="Microsoft YaHei" font-size="27">设备启动信息</text>
+<text x="738" y="230" fill="#222" font-family="Microsoft YaHei" font-size="23">主固件提供配置读取接口</text>
+<text x="738" y="264" fill="#222" font-family="Microsoft YaHei" font-size="23">从启动参数取得板型和分区表起点</text>
+<rect x="40" y="350" width="540" height="150" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="396" fill="#222" font-family="Microsoft YaHei" font-size="27">配置镜像生成器</text>
+<text x="58" y="435" fill="#222" font-family="Microsoft YaHei" font-size="23">模块数据校验 → 模块索引集合校验</text>
+<text x="58" y="469" fill="#222" font-family="Microsoft YaHei" font-size="23">产品目录项 → 全局目录校验</text>
+<rect x="720" y="350" width="540" height="150" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="738" y="396" fill="#222" font-family="Microsoft YaHei" font-size="27">Flash 中的独立配置镜像</text>
+<text x="738" y="435" fill="#222" font-family="Microsoft YaHei" font-size="23">分区表定位镜像有效载荷</text>
+<text x="738" y="469" fill="#222" font-family="Microsoft YaHei" font-size="23">载荷内包含产品目录、模块索引和数据</text>
+<rect x="40" y="555" width="540" height="150" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="601" fill="#222" font-family="Microsoft YaHei" font-size="27">镜像打包器</text>
+<text x="58" y="640" fill="#222" font-family="Microsoft YaHei" font-size="23">将独立配置镜像关联至目标分区</text>
+<text x="58" y="674" fill="#222" font-family="Microsoft YaHei" font-size="23">固定槽位方案可保留缺省镜像槽位</text>
+<rect x="720" y="555" width="540" height="150" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="738" y="601" fill="#222" font-family="Microsoft YaHei" font-size="27">逐层校验加载器</text>
+<text x="738" y="640" fill="#222" font-family="Microsoft YaHei" font-size="23">全局目录 → 目标产品模块索引集合</text>
+<text x="738" y="674" fill="#222" font-family="Microsoft YaHei" font-size="23">读取目标模块至 RAM，再验证数据</text>
+<rect x="720" y="760" width="540" height="150" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="738" y="806" fill="#222" font-family="Microsoft YaHei" font-size="27">配置使用模块</text>
+<text x="738" y="845" fill="#222" font-family="Microsoft YaHei" font-size="23">成功返回后使用配置</text>
+<text x="738" y="879" fill="#222" font-family="Microsoft YaHei" font-size="23">设置参数或执行已有初始化路径</text>
+<path d="M310 295 L310 350" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M310 500 L310 555" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M580 630 L650 630 L650 425 L720 425" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M990 295 L990 350" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M990 500 L990 555" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M990 705 L990 760" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="40" y="800" fill="#222" font-family="Microsoft YaHei" font-size="23">生成端与加载端采用共同格式。</text>
+<text x="40" y="843" fill="#222" font-family="Microsoft YaHei" font-size="23">配置使用模块以加载成功为使用条件。</text>
+<text x="40" y="945" fill="#222" font-family="Microsoft YaHei" font-size="23">同一目录布局连接生成端和加载端；配置变化限定在主固件已支持的含义范围内。</text>
+</svg>

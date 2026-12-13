@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1330" viewBox="0 0 1300 1330">
+<rect width="1300" height="100%" fill="white"/>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#333"/></marker></defs>
+<text x="40" y="48" fill="#222" font-family="Microsoft YaHei" font-size="34">图 4  设备端逐级校验加载流程</text>
+<text x="40" y="96" fill="#222" font-family="Microsoft YaHei" font-size="23">每次调用请求一个模块；右侧汇总读取失败、校验失败和长度不匹配。</text>
+<rect x="40" y="145" width="835" height="120" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="191" fill="#222" font-family="Microsoft YaHei" font-size="27">S1  定位配置镜像</text>
+<text x="58" y="230" fill="#222" font-family="Microsoft YaHei" font-size="23">依据平台布局或经核对的分区信息取得有效载荷起点</text>
+<path d="M450 268 L450 307" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M875 205 L950 205 L950 1150 L1010 1150" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="310" width="835" height="120" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="356" fill="#222" font-family="Microsoft YaHei" font-size="27">S2  读取并验证全局目录</text>
+<text x="58" y="395" fill="#222" font-family="Microsoft YaHei" font-size="23">读取全局目录，验证约定范围内的目录内容</text>
+<path d="M450 433 L450 472" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M875 370 L950 370 L950 1150 L1010 1150" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="475" width="835" height="120" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="521" fill="#222" font-family="Microsoft YaHei" font-size="27">S3  选择产品并验证模块索引集合</text>
+<text x="58" y="560" fill="#222" font-family="Microsoft YaHei" font-size="23">取得目标产品目录项，读取并校验该产品的模块索引集合</text>
+<path d="M450 598 L450 637" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M875 535 L950 535 L950 1150 L1010 1150" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="640" width="835" height="120" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="686" fill="#222" font-family="Microsoft YaHei" font-size="27">S4  取得目标模块索引并检查长度</text>
+<text x="58" y="725" fill="#222" font-family="Microsoft YaHei" font-size="23">在已验证的集合中取项，检查实际长度是否满足接口要求</text>
+<path d="M450 763 L450 802" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M875 700 L950 700 L950 1150 L1010 1150" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="805" width="835" height="120" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="851" fill="#222" font-family="Microsoft YaHei" font-size="27">S5  读取并校验目标模块数据</text>
+<text x="58" y="890" fill="#222" font-family="Microsoft YaHei" font-size="23">将目标数据读入 RAM，使用索引中保存的校验信息验证</text>
+<path d="M450 928 L450 967" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M875 865 L950 865 L950 1150 L1010 1150" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="970" width="835" height="120" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="1016" fill="#222" font-family="Microsoft YaHei" font-size="27">S6  返回加载结果</text>
+<text x="58" y="1055" fill="#222" font-family="Microsoft YaHei" font-size="23">读取、长度检查及各层校验通过时，返回加载成功</text>
+<rect x="40" y="1150" width="835" height="110" fill="#f0f4f7" stroke="#444" stroke-width="2"/>
+<text x="58" y="1196" fill="#222" font-family="Microsoft YaHei" font-size="27">成功返回</text>
+<text x="58" y="1235" fill="#222" font-family="Microsoft YaHei" font-size="23">调用方仅在成功后使用配置</text>
+<path d="M450 1093 L450 1147" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="1010" y="1050" width="250" height="210" fill="#f7f1f1" stroke="#444" stroke-width="2"/>
+<text x="1028" y="1096" fill="#222" font-family="Microsoft YaHei" font-size="26">失败返回</text>
+<text x="1028" y="1135" fill="#222" font-family="Microsoft YaHei" font-size="23">释放临时目录</text>
+<text x="1028" y="1169" fill="#222" font-family="Microsoft YaHei" font-size="23">调用方不得使用</text>
+<text x="1028" y="1203" fill="#222" font-family="Microsoft YaHei" font-size="23">输出状态依实现</text>
+<text x="1000" y="150" fill="#222" font-family="Microsoft YaHei" font-size="21">分支线表示失败。</text>
+<text x="1000" y="204" fill="#222" font-family="Microsoft YaHei" font-size="21">成功沿主线向下。</text>
+<text x="1000" y="365" fill="#222" font-family="Microsoft YaHei" font-size="21">具体实现可采用</text>
+<text x="1000" y="402" fill="#222" font-family="Microsoft YaHei" font-size="21">位置或标识选择；</text>
+<text x="1000" y="439" fill="#222" font-family="Microsoft YaHei" font-size="21">直接缓冲区或</text>
+<text x="1000" y="476" fill="#222" font-family="Microsoft YaHei" font-size="21">私有暂存区。</text>
+</svg>

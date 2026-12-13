@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1040" viewBox="0 0 1300 1040">
+<rect width="1300" height="100%" fill="white"/>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#333"/></marker></defs>
+<text x="40" y="48" fill="#222" font-family="Microsoft YaHei" font-size="34">图 5  模块变化对布局和校验信息的影响</text>
+<text x="40" y="96" fill="#222" font-family="Microsoft YaHei" font-size="23">示例为便于说明的三模块配置，不是原 Excel 的实际数据。</text>
+<rect x="40" y="155" width="560" height="230" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="201" fill="#222" font-family="Microsoft YaHei" font-size="27">修改前  SKU A</text>
+<text x="58" y="240" fill="#222" font-family="Microsoft YaHei" font-size="23">模块 0：offset 1024，长度 100</text>
+<text x="58" y="274" fill="#222" font-family="Microsoft YaHei" font-size="23">模块 1：offset 1124，长度 200</text>
+<text x="58" y="308" fill="#222" font-family="Microsoft YaHei" font-size="23">模块 2：offset 1324，长度 300</text>
+<text x="58" y="342" fill="#222" font-family="Microsoft YaHei" font-size="23">SKU 实际长度 1624，占用步长 4096</text>
+<rect x="710" y="155" width="550" height="230" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="728" y="201" fill="#222" font-family="Microsoft YaHei" font-size="27">模块 1 增长至 500 字节</text>
+<text x="728" y="240" fill="#222" font-family="Microsoft YaHei" font-size="23">模块 0：offset 1024，长度 100</text>
+<text x="728" y="274" fill="#222" font-family="Microsoft YaHei" font-size="23">模块 1：offset 1124，长度 500</text>
+<text x="728" y="308" fill="#222" font-family="Microsoft YaHei" font-size="23">模块 2：offset 1624，长度 300</text>
+<text x="728" y="342" fill="#222" font-family="Microsoft YaHei" font-size="23">SKU 实际长度 1924，占用步长 4096</text>
+<path d="M600 270 L708 270" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="445" width="1220" height="160" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="491" fill="#222" font-family="Microsoft YaHei" font-size="27">需要重建的元数据</text>
+<text x="58" y="530" fill="#222" font-family="Microsoft YaHei" font-size="23">重算模块 1 的数据 CRC；更新模块 1 长度和模块 2 偏移。</text>
+<text x="58" y="564" fill="#222" font-family="Microsoft YaHei" font-size="23">重算 SKU A 模块头集合 CRC，并更新全局目录 CRC。</text>
+<text x="58" y="598" fill="#222" font-family="Microsoft YaHei" font-size="23">模块 2 数据内容不变，不代表其存储位置不变。</text>
+<path d="M985 385 L985 442" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="665" width="1220" height="160" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="58" y="711" fill="#222" font-family="Microsoft YaHei" font-size="27">是否影响下一 SKU 的起始位置</text>
+<text x="58" y="750" fill="#222" font-family="Microsoft YaHei" font-size="23">本例未跨过 4096 字节步长，下一 SKU 的起始位置保持不变。</text>
+<text x="58" y="784" fill="#222" font-family="Microsoft YaHei" font-size="23">若 SKU A 实际长度从 4090 增至 4100 字节，占用步长由 4096 变为 8192。</text>
+<text x="58" y="818" fill="#222" font-family="Microsoft YaHei" font-size="23">后续 SKU 起始位置相应后移；其目录偏移及相关全局 CRC 需要重算。</text>
+<path d="M650 605 L650 662" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="40" y="902" fill="#222" font-family="Microsoft YaHei" font-size="23">本实施例重新生成独立配置镜像；图中数值仅用于说明布局与校验依赖。</text>
+<text x="40" y="955" fill="#222" font-family="Microsoft YaHei" font-size="23">独立配置镜像可单独形成更新文件；实际 Flash 擦写、掉电恢复和提交机制另行实现。</text>
+</svg>

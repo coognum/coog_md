@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+  <title id="title">PVT 软件分层架构</title>
+  <desc id="desc">展示业务诊断模块经过 PVT HAL 与 RT-Thread pvtc 设备访问 MMIO PVT 硬件的调用路径，以及驱动内部职责、编译开关和初始化顺序。</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#16324f" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 6 L 0 11 Z" fill="#2869a8"/>
+    </marker>
+    <style>
+      .title { font: 700 34px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #15324b; }
+      .subtitle { font: 400 17px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #5f7182; }
+      .layer-tag { font: 700 15px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; letter-spacing: 1px; fill: #ffffff; }
+      .layer-title { font: 700 24px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #17344d; }
+      .body { font: 400 18px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #40566a; }
+      .code { font: 600 17px Consolas, "Microsoft YaHei", monospace; fill: #1f5d93; }
+      .small { font: 400 15px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #607385; }
+      .mini-title { font: 700 18px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #17344d; }
+      .side-title { font: 700 21px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #17344d; }
+      .arrow { fill: none; stroke: #2869a8; stroke-width: 3; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1100" fill="#f5f8fb"/>
+  <rect x="44" y="38" width="1512" height="1022" rx="28" fill="#ffffff" stroke="#d9e4ec" stroke-width="2"/>
+
+  <text x="80" y="92" class="title">PVT 软件分层架构</text>
+  <text x="80" y="126" class="subtitle">一次控制请求如何从业务层到达硬件，以及 Driver 在中间承担什么职责</text>
+
+  <rect x="80" y="166" width="1060" height="122" rx="20" fill="#eef6ff" stroke="#a9cbed" stroke-width="2" filter="url(#shadow)"/>
+    <rect x="80" y="166" width="94" height="122" rx="20" fill="#397fbd"/>
+    <rect x="150" y="166" width="24" height="122" fill="#397fbd"/>
+    <text x="127" y="222" class="layer-tag" text-anchor="middle">L1</text>
+    <text x="127" y="247" class="layer-tag" text-anchor="middle">调用方</text>
+    <text x="208" y="213" class="layer-title">业务 / 诊断模块</text>
+    <text x="208" y="249" class="body">组织操作命令、传感器 ID 与输入参数，接收硬件原始采样码</text>
+    <text x="860" y="233" class="code" text-anchor="middle">hal_pvt_ctrl(hal_pvtc_ctrl_cmd_t *)</text>
+
+  <path d="M 610 288 L 610 338" class="arrow"/>
+
+  <rect x="80" y="340" width="1060" height="132" rx="20" fill="#f1f8f5" stroke="#a9d4c1" stroke-width="2" filter="url(#shadow)"/>
+    <rect x="80" y="340" width="94" height="132" rx="20" fill="#3b8d72"/>
+    <rect x="150" y="340" width="24" height="132" fill="#3b8d72"/>
+    <text x="127" y="400" class="layer-tag" text-anchor="middle">L2</text>
+    <text x="127" y="425" class="layer-tag" text-anchor="middle">HAL</text>
+    <text x="208" y="389" class="layer-title">PVT HAL</text>
+    <text x="208" y="424" class="code">hal/pvtc/hal_pvtc.[ch]</text>
+    <text x="208" y="452" class="body">查找并持有 “pvtc” 设备句柄，统一封装设备控制调用</text>
+    <text x="860" y="412" class="code" text-anchor="middle">rt_device_control("pvtc", command,</text>
+    <text x="860" y="440" class="code" text-anchor="middle">pvtc_ctrl_args_t *)</text>
+
+  <path d="M 610 472 L 610 522" class="arrow"/>
+
+  <rect x="80" y="524" width="1060" height="358" rx="22" fill="#fff8ef" stroke="#e8c794" stroke-width="2" filter="url(#shadow)"/>
+    <rect x="80" y="524" width="94" height="358" rx="22" fill="#cf8333"/>
+    <rect x="150" y="524" width="24" height="358" fill="#cf8333"/>
+    <text x="127" y="674" class="layer-tag" text-anchor="middle">L3</text>
+    <text x="127" y="699" class="layer-tag" text-anchor="middle">Driver</text>
+    <text x="208" y="574" class="layer-title">RT-Thread misc device · “pvtc”</text>
+    <text x="208" y="608" class="code">drivers/pvtc/drv_pvtc.[ch]</text>
+
+      <rect x="208" y="642" width="420" height="92" rx="15" fill="#ffffff" stroke="#ebd6b8" stroke-width="2"/>
+      <circle cx="246" cy="678" r="18" fill="#fff0d9"/>
+      <text x="246" y="684" class="mini-title" text-anchor="middle">1</text>
+      <text x="280" y="676" class="mini-title">设备级互斥</text>
+      <text x="280" y="705" class="small">串行化访问，保护共享寄存器读改写</text>
+      <rect x="652" y="642" width="440" height="92" rx="15" fill="#ffffff" stroke="#ebd6b8" stroke-width="2"/>
+      <circle cx="690" cy="678" r="18" fill="#fff0d9"/>
+      <text x="690" y="684" class="mini-title" text-anchor="middle">2</text>
+      <text x="724" y="676" class="mini-title">实例寻址</text>
+      <text x="724" y="705" class="small">传感器 ID → { 寄存器基址, PVT 类型 }</text>
+      <rect x="208" y="756" width="420" height="92" rx="15" fill="#ffffff" stroke="#ebd6b8" stroke-width="2"/>
+      <circle cx="246" cy="792" r="18" fill="#fff0d9"/>
+      <text x="246" y="798" class="mini-title" text-anchor="middle">3</text>
+      <text x="280" y="790" class="mini-title">通用采样流程</text>
+      <text x="280" y="819" class="small">Cluster / UCIE / PCIe</text>
+      <rect x="652" y="756" width="440" height="92" rx="15" fill="#ffffff" stroke="#ebd6b8" stroke-width="2"/>
+      <circle cx="690" cy="792" r="18" fill="#fff0d9"/>
+      <text x="690" y="798" class="mini-title" text-anchor="middle">4</text>
+      <text x="724" y="790" class="mini-title">DMS 专用采样流程</text>
+      <text x="724" y="819" class="small">适配独立控制与采样寄存器</text>
+
+  <path d="M 610 882 L 610 932" class="arrow"/>
+
+  <rect x="80" y="934" width="1060" height="90" rx="20" fill="#f3f1fb" stroke="#bcb2df" stroke-width="2" filter="url(#shadow)"/>
+    <rect x="80" y="934" width="94" height="90" rx="20" fill="#6e60a8"/>
+    <rect x="150" y="934" width="24" height="90" fill="#6e60a8"/>
+    <text x="127" y="976" class="layer-tag" text-anchor="middle">L4</text>
+    <text x="127" y="1001" class="layer-tag" text-anchor="middle">硬件</text>
+    <text x="208" y="973" class="layer-title">MMIO 寄存器 / PVT 硬件</text>
+    <text x="208" y="1005" class="body">Driver 按实例类型访问寄存器，返回原始采样码</text>
+
+  <rect x="1190" y="166" width="330" height="858" rx="22" fill="#f7f9fb" stroke="#ccd8e2" stroke-width="2" filter="url(#shadow)"/>
+    <text x="1224" y="214" class="side-title">装配与初始化</text>
+    <text x="1224" y="244" class="small">决定各层何时可用</text>
+
+    <rect x="1224" y="286" width="262" height="126" rx="16" fill="#ffffff" stroke="#cad8e3" stroke-width="2"/>
+    <text x="1250" y="326" class="mini-title">① 编译装配</text>
+    <text x="1250" y="360" class="code">BSP_USING_PVT</text>
+    <text x="1250" y="388" class="small">Driver / HAL SConscript</text>
+
+    <path d="M 1355 412 L 1355 472" class="arrow"/>
+
+    <rect x="1224" y="474" width="262" height="132" rx="16" fill="#ffffff" stroke="#cad8e3" stroke-width="2"/>
+    <text x="1250" y="514" class="mini-title">② Board pre-init</text>
+    <text x="1250" y="548" class="code">drv_pvtc_init()</text>
+    <text x="1250" y="576" class="small">初始化并注册 pvtc 设备</text>
+
+    <path d="M 1355 606 L 1355 666" class="arrow"/>
+
+    <rect x="1224" y="668" width="262" height="132" rx="16" fill="#ffffff" stroke="#cad8e3" stroke-width="2"/>
+    <text x="1250" y="708" class="mini-title">③ Board post-init</text>
+    <text x="1250" y="742" class="code">hal_pvtc_init()</text>
+    <text x="1250" y="770" class="small">HAL 获取 pvtc 设备句柄</text>
+
+    <path d="M 1355 800 L 1355 854" class="arrow"/>
+
+    <rect x="1224" y="856" width="262" height="126" rx="16" fill="#eaf2f8" stroke="#b9ccdc" stroke-width="2"/>
+    <text x="1250" y="896" class="mini-title">就绪结果</text>
+    <text x="1250" y="930" class="body">上层可通过 HAL</text>
+    <text x="1250" y="958" class="body">发起同步控制请求</text>
+
+  <text x="80" y="1048" class="small">证据边界：依据文档所述评审基线 0a895402；图中不展开寄存器字段、采样时序与隐藏硬件行为。</text>
+</svg>

@@ -1,0 +1,176 @@
+; -----------------------------------------------------------------------------
+; GraceC SOC register access through the third SOC JTAG / JTAG2APB TAP
+;
+; Prerequisites:
+;   1. Drive io_jtag_soc_tap_en[4:0] = 5'b00010 before running this script.
+;   2. Connect the PowerDebug TDO input to the TDO output used by JTAG2APB.
+;   3. The JTAG2APB TAP has an 8-bit IR.
+;   4. APB address width = 32 bits, APB data width = 32 bits.
+;
+; Usage:
+;   DO soc_jtag_reg.cmm READ  0x12345678
+;   DO soc_jtag_reg.cmm WRITE 0x12345678 0xA5A55A5A
+;
+; Protocol:
+;   IR 0x02: APB write, DR[63:32]=data, DR[31:0]=address
+;   IR 0x03: APB read address
+;   IR 0x04: APB read data
+;
+; Note:
+;   TRACE32 shifts %Long values LSB first. Therefore a 64-bit write DR is
+;   issued as "%Long <address> <data>".
+; -----------------------------------------------------------------------------
+
+LOCAL &operation &address &data
+LOCAL &discard &result
+
+ENTRY &operation &address &data
+
+&operation=STRing.UPpeR("&operation")
+&result=0x0
+
+IF ("&operation"!="READ")&&("&operation"!="WRITE")
+(
+  PRINT %ERROR "Usage:"
+  PRINT %ERROR "  DO soc_jtag_reg.cmm READ  <32-bit-address>"
+  PRINT %ERROR "  DO soc_jtag_reg.cmm WRITE <32-bit-address> <32-bit-data>"
+  ENDDO
+)
+
+IF "&address"==""
+(
+  PRINT %ERROR "Missing 32-bit register address."
+  ENDDO
+)
+
+IF ("&operation"=="WRITE")&&("&data"=="")
+(
+  PRINT %ERROR "WRITE requires a 32-bit data value."
+  ENDDO
+)
+
+; Make sure an unexpected command error releases the JTAG port.
+ON ERROR GOTO JtagError
+
+; This is a custom TAP, not a RISC-V debug-module transaction.
+SYStem.Mode Down
+SYStem.JtagClock 100KHz
+JTAG.USECLOCK ON
+JTAG.PARKSTATE RTI
+JTAG.LOCK
+JTAG.PIN ENable
+
+; Reset the TAP state machine and enter Run-Test/Idle.
+JTAG.SHIFTTMS 1 1 1 1 1 0
+
+IF "&operation"=="WRITE"
+(
+  ; Run-Test/Idle -> Shift-IR
+  JTAG.SHIFTTMS 1 1 0 0
+
+  ; Select APB write instruction.
+  JTAG.SHIFTREG %Byte 0x02
+
+  ; Exit1-IR -> Update-IR -> Run-Test/Idle
+  JTAG.SHIFTTMS 1 0
+
+  ; Run-Test/Idle -> Shift-DR
+  JTAG.SHIFTTMS 1 0 0
+
+  ; Logical DR value is {data[31:0],address[31:0]}.
+  ; Since JTAG shifts LSB first, address is shifted before data.
+  JTAG.SHIFTREG %Long &address &data
+
+  ; Exit1-DR -> Update-DR -> Run-Test/Idle
+  JTAG.SHIFTTMS 1 0
+
+  ; Allow the APB state machine to complete the request.
+  JTAG.SHIFTTMS 0 0 0 0 0 0 0 0
+
+  &result=&data
+  PRINT "SOC JTAG WRITE [0x"+FORMAT.HEX(8,&address)+"] = 0x"+FORMAT.HEX(8,&data)
+)
+ELSE
+(
+  ; ---------------------------------------------------------------------------
+  ; First pipelined read cycle.
+  ; It launches the requested APB read, but IR=0x04 returns the previous data.
+  ; ---------------------------------------------------------------------------
+
+  ; IR=0x03: load APB read address.
+  JTAG.SHIFTTMS 1 1 0 0
+  JTAG.SHIFTREG %Byte 0x03
+  JTAG.SHIFTTMS 1 0
+
+  JTAG.SHIFTTMS 1 0 0
+  JTAG.SHIFTREG %Long &address
+  JTAG.SHIFTTMS 1 0
+
+  ; APB completion/settling clocks in Run-Test/Idle.
+  JTAG.SHIFTTMS 0 0 0 0 0 0 0 0
+
+  ; IR=0x04: shift out the previous read data.
+  JTAG.SHIFTTMS 1 1 0 0
+  JTAG.SHIFTREG %Byte 0x04
+  JTAG.SHIFTTMS 1 0
+
+  JTAG.SHIFTTMS 1 0 0
+  JTAG.SHIFTREG %Long 0xFFFFFFFF
+  &discard=JTAG.SHIFT()
+  JTAG.SHIFTTMS 1 0
+
+  ; ---------------------------------------------------------------------------
+  ; Second pipelined read cycle.
+  ; The value shifted out by IR=0x04 is the data for the requested address.
+  ; ---------------------------------------------------------------------------
+
+  JTAG.SHIFTTMS 1 1 0 0
+  JTAG.SHIFTREG %Byte 0x03
+  JTAG.SHIFTTMS 1 0
+
+  JTAG.SHIFTTMS 1 0 0
+  JTAG.SHIFTREG %Long &address
+  JTAG.SHIFTTMS 1 0
+
+  JTAG.SHIFTTMS 0 0 0 0 0 0 0 0
+
+  JTAG.SHIFTTMS 1 1 0 0
+  JTAG.SHIFTREG %Byte 0x04
+  JTAG.SHIFTTMS 1 0
+
+  JTAG.SHIFTTMS 1 0 0
+  JTAG.SHIFTREG %Long 0xFFFFFFFF
+  &result=JTAG.SHIFT()
+  JTAG.SHIFTTMS 1 0
+
+  PRINT "SOC JTAG READ  [0x"+FORMAT.HEX(8,&address)+"] = 0x"+FORMAT.HEX(8,&result)
+)
+
+; Reset TAP, select the standard all-ones BYPASS instruction, and release port.
+JTAG.SHIFTTMS 1 1 1 1 1 0
+JTAG.SHIFTTMS 1 1 0 0
+JTAG.SHIFTREG %Byte 0xFF
+JTAG.SHIFTTMS 1 0
+JTAG.PIN TMS 0
+JTAG.PIN TDI 0
+JTAG.UNLOCK
+
+ON ERROR
+ENDDO &result
+
+; -----------------------------------------------------------------------------
+; Error cleanup
+; -----------------------------------------------------------------------------
+JtagError:
+(
+  ON ERROR CONTinue
+  JTAG.SHIFTTMS 1 1 1 1 1 0
+  JTAG.PIN TMS 0
+  JTAG.PIN TDI 0
+  JTAG.UNLOCK
+  ON ERROR
+
+  PRINT %ERROR "SOC JTAG access failed. Check TAP select=5'b00010, TDO wiring,"
+  PRINT %ERROR "target power/reset/clock, JTAG clock, and APB address decode."
+  ENDDO
+)
