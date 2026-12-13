@@ -12,3 +12,17 @@ status: active
 - [主机内存访问](memory/index.md) · IMC2Host Memory 方案与验证
 - [PVT 监测](pvtc/index.md) · RT-Thread 驱动设计与实现
 - [专利与技术交底书](patents/index.md) · Flash Entry Table、All-in-One Entry Table、共享 JTAG 与交底书模板
+
+## 固件远程开发
+
+通过 SSH 连接 `cong.wu@192.168.80.116`（端口 `22`）。源码位于远端 `~/code/`，编译和镜像打包工具位于 `~/code/image_tool/`。
+
+| 启动阶段 | 开发副本 01 | 开发副本 02 |
+| --- | --- | --- |
+| BootROM | `~/code/bootrom/bootrom-01/` | `~/code/bootrom/bootrom-02/` |
+| Loader | `~/code/load/loader-01/` | `~/code/load/loader-02/` |
+| Firmware | `~/code/firmware/fw-01/` | `~/code/firmware/fw-02/` |
+
+每个阶段的两个副本来自该阶段的同一 Git 仓库。编号仅用于区分并行开发的工作目录。各副本的分支、提交和本地修改可能不同。动手前在目标副本中运行 `git status -sb` 和 `git log -1 --oneline`，确认工作区状态，避免覆盖或自动同步另一副本的改动。
+
+2026-12-13 已通过 SSH 登录并核对目录名称。副本用途及打包工具职责由项目维护者说明。
