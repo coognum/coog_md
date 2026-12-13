@@ -13,6 +13,11 @@ status: active
 - [PVT 监测](pvtc/index.md) · RT-Thread 驱动设计与实现
 - [专利与技术交底书](patents/index.md) · Flash Entry Table、All-in-One Entry Table、共享 JTAG 与交底书模板
 
+## IMC 子系统资料
+
+- [IMC 子系统 MAS v0.82](imc/Grace_imc_ss_mas_v0.82.docx)
+- 寄存器表（CSV） · [Global](imc/regbank/AIGCIC_IMC_global_reg.csv) · [System](imc/regbank/AIGCIC_IMC_sys_reg.csv) · [eFuse](imc/regbank/AIGCIC_IMC_efuse_reg.csv)
+
 ## 固件远程开发
 
 通过 SSH 连接 `cong.wu@192.168.80.116`（端口 `22`）。源码位于远端 `~/code/`，编译和镜像打包工具位于 `~/code/image_tool/`。
