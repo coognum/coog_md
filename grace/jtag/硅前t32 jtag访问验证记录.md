@@ -1,4 +1,4 @@
-# jtag访问验证记录
+# 硅前t32 jtag访问验证记录
 
 
 
@@ -10,11 +10,11 @@
 
 1. user.tcl中force efuse_data信号，需要release该信号。
 
-![img_v3_0214h_2019beab-4005-4017-a490-a08b3737e8bg](jtag.assets/img_v3_0214h_2019beab-4005-4017-a490-a08b3737e8bg.jpg)
+![img_v3_0214h_2019beab-4005-4017-a490-a08b3737e8bg](硅前t32 jtag访问验证记录.assets/img_v3_0214h_2019beab-4005-4017-a490-a08b3737e8bg.jpg)
 
 release hw_top.dut[0].dut.u_grace_top.u_AIGCIC_TOP_ss.u_AIGCIC_IMC_top.u_AIGCIC_efuse_wrapper.u_AIGCIC_efuse_control.u_efuse_10kb.fuse_data[16383:0]
 
-![image-20260813134422869](jtag.assets/image-20260813134422869.png)
+![image-20260813134422869](硅前t32 jtag访问验证记录.assets/image-20260813134422869.png)
 
  2. 选通soc jtag通路：run_ixcom.tcl中
 
@@ -32,7 +32,7 @@ release hw_top.dut[0].dut.u_grace_top.u_AIGCIC_TOP_ss.u_AIGCIC_IMC_top.u_AIGCIC_
  4. 版本启动后，远程连接jtag主机
 
     ```
-    192.168.80.169 用户名administrator 密码123456
+    请通过团队授权渠道获取远程连接地址和登录凭据。
     ```
 
  5. trace32中执行脚本，soc_efuse_jtag.cmm
@@ -44,7 +44,7 @@ release hw_top.dut[0].dut.u_grace_top.u_AIGCIC_TOP_ss.u_AIGCIC_IMC_top.u_AIGCIC_
 
  6. 测试结果
 
-![image-20260813141305408](jtag.assets/image-20260813141305408.png)
+![image-20260813141305408](硅前t32 jtag访问验证记录.assets/image-20260813141305408.png)
 
 注意：
 
@@ -89,7 +89,7 @@ force hw_top.jtag_sel 1
 "jtag_tap_en_sel_bit1"     21  1  1
 
 # 远程连接
-192.168.80.169 用户名administrator 密码123456
+请通过团队授权渠道获取远程连接地址和登录凭据。
 
 # 执行脚本
 DO "C:\Users\Administrator\Desktop\jtag\soc_jtag_reg.cmm" READ 0x4000000 
@@ -109,6 +109,3 @@ signal force -name haps_top.u_AIGCIC_TOP.u_AIGCIC_IMC_top.u_AIGC_IMC_iomux_top.j
 DO "C:\Users\Administrator\Desktop\jtag\soc_jtag_reg.cmm" READ 0x4000000 
 DO "C:\Users\Administrator\Desktop\jtag\soc_jtag_reg.cmm" WRITE 0x4000000 0x12345678
 ```
-
-
-## 二、IMC JTAG

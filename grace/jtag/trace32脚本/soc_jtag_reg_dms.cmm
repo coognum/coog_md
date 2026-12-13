@@ -19,13 +19,15 @@
 ; Note:
 ;   TRACE32 shifts %Long values LSB first. Therefore a 64-bit write DR is
 ;   issued as "%Long <address> <data>".
-; -----------------------------------------------------------------------------
-
+; ------------------------------------------------s----------------------------
+AREA
 LOCAL &operation &address &data
 LOCAL &discard &result
 
+;接收传入参数
 ENTRY &operation &address &data
 
+;转大写，统一判断
 &operation=STRing.UPpeR("&operation")
 &result=0x0
 
@@ -50,14 +52,21 @@ IF ("&operation"=="WRITE")&&("&data"=="")
 )
 
 ; Make sure an unexpected command error releases the JTAG port.
+; 捕获异常：出错时释放JTAG、清理资源
 ON ERROR GOTO JtagError
 
 ; This is a custom TAP, not a RISC-V debug-module transaction.
+; 关闭 TRACE32 对标准 CPU 调试链路（DAP）的调试会话，JTAG 引脚先三态释放，CPU 内核本身状态保持不变（继续跑 / 保持复位都不变）
+; trace32默认是面向cpu内核调试
 SYStem.Mode Down
 SYStem.JtagClock 100KHz
+;使用调试器内部clk
 JTAG.USECLOCK ON
+; 空闲时停在run test idle状态
 JTAG.PARKSTATE RTI
+; 独占锁定jtag端口
 JTAG.LOCK
+; 使能jtag引脚
 JTAG.PIN ENable
 
 ; Reset the TAP state machine and enter Run-Test/Idle.
@@ -69,22 +78,42 @@ IF "&operation"=="WRITE"
   JTAG.SHIFTTMS 1 1 0 0
 
   ; Select APB write instruction.
+  ; 执行完后会跳到exit1去
   JTAG.SHIFTREG %Byte 0x02
 
   ; Exit1-IR -> Update-IR -> Run-Test/Idle
   JTAG.SHIFTTMS 1 0
 
   ; Run-Test/Idle -> Shift-DR
+  ; 锁存ir指令
   JTAG.SHIFTTMS 1 0 0
 
   ; Logical DR value is {data[31:0],address[31:0]}.
+  ; dms is 18bit
   ; Since JTAG shifts LSB first, address is shifted before data.
-  JTAG.SHIFTREG %Long &address &data
+
+  ; ========== bit17 ==========
+  &bit_index=0x0
+  WHILE &bit_index<0x12
+  (
+    IF (((&address>>&bit_index)&0x1)==0x0)
+    (
+      JTAG.SHIFTTDI 0
+    )
+    ELSE
+    (
+      JTAG.SHIFTTDI 1
+    )
+    &bit_index=&bit_index+0x1
+  )
+
+  JTAG.SHIFTREG %Long &data
 
   ; Exit1-DR -> Update-DR -> Run-Test/Idle
   JTAG.SHIFTTMS 1 0
 
   ; Allow the APB state machine to complete the request.
+  ; 等待APB完成
   JTAG.SHIFTTMS 0 0 0 0 0 0 0 0
 
   &result=&data
@@ -103,9 +132,29 @@ ELSE
   JTAG.SHIFTTMS 1 0
 
   JTAG.SHIFTTMS 1 0 0
-  JTAG.SHIFTREG %Long &address
-  JTAG.SHIFTTMS 1 0
 
+  ; ========== bit17 ==========
+  &bit_index=0x0
+  WHILE &bit_index<0x11
+  (
+    IF (((&address>>&bit_index)&0x1)==0x0)
+    (
+      JTAG.SHIFTTDI 0
+    )
+    ELSE
+    (
+      JTAG.SHIFTTDI 1
+    )
+    &bit_index=&bit_index+0x1
+  )
+
+  ; ========== bit17（最高位，最后发） ==========
+  IF ((&address>>0x11)&0x1)!=0
+    JTAG.SHIFTREG 1
+  ELSE
+    JTAG.SHIFTREG 0
+
+  JTAG.SHIFTTMS 1 0
   ; APB completion/settling clocks in Run-Test/Idle.
   JTAG.SHIFTTMS 0 0 0 0 0 0 0 0
 
@@ -129,7 +178,28 @@ ELSE
   JTAG.SHIFTTMS 1 0
 
   JTAG.SHIFTTMS 1 0 0
-  JTAG.SHIFTREG %Long &address
+
+  ; ========== bit17 ==========
+  &bit_index=0x0
+  WHILE &bit_index<0x11
+  (
+    IF (((&address>>&bit_index)&0x1)==0x0)
+    (
+      JTAG.SHIFTTDI 0
+    )
+    ELSE
+    (
+      JTAG.SHIFTTDI 1
+    )
+    &bit_index=&bit_index+0x1
+  )
+
+  ; ========== bit17（最高位，最后发） ==========
+  IF ((&address>>0x11)&0x1)!=0
+    JTAG.SHIFTREG 1
+  ELSE
+    JTAG.SHIFTREG 0
+
   JTAG.SHIFTTMS 1 0
 
   JTAG.SHIFTTMS 0 0 0 0 0 0 0 0

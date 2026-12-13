@@ -1,0 +1,3 @@
+[submodule "etf-capital-flow-dashboard"]
+	path = sites/etf-capital-flow-dashboard
+	url = https://github.com/coognum/etf.git
