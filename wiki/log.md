@@ -7,6 +7,8 @@ title: 知识库维护日志
 
 ## 2026-12-13
 
+- 整理 [TRACE32 读写 Grace regbank](../grace/jtag/trace32_dbg.md)，区分 Core MMIO 与独立 JTAG2APB 访问。
+
 - 将 [Grace 项目](../grace/index.md)移至仓库根目录，集中整理[专利与技术交底书](../grace/patents/index.md)，保留 Wiki 来源记录。
 
 - 将 [Grace 笔记](../grace/index.md)按技术主题归档，将 BootROM 调试、PHY 和 eFuse 访问资料归入 [JTAG 调试](../grace/jtag/index.md)，并同步脚本、图片和来源链接。

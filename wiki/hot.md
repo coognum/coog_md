@@ -1,12 +1,14 @@
 ---
 type: dashboard
 title: 近期上下文
-updated: 2026-11-25
+updated: 2026-12-13
 ---
 
 # 近期上下文
 
 ## 当前重点
+
+- [TRACE32 读写 Grace regbank](../grace/jtag/trace32_dbg.md)（Core 直连读写待实测）
 
 - [GraceC TRACE32 JTAG 使用方式](../grace/jtag/trace32%20jtag使用方式.md)汇总 PowerDebug 配置与占用处理、ELF/符号加载、Attach 单步、Data.dump、目标接线和三组 JTAG 调试。
 

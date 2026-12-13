@@ -12,6 +12,7 @@ status: active
 - [用 TRACE32 JTAG 调试 Grace IMC BootROM](jtag调试bootrom.md)
 - [OpenJTAG与OpenOCD调试笔记](OpenJTAG与OpenOCD调试笔记.md)
 - [GraceC TRACE32 JTAG 使用方式](trace32%20jtag使用方式.md)
+- [TRACE32 读写 SoC regbank 寄存器](trace32_dbg.md)
 - [GraceC 第三组 SOC JTAG 访问 PHY](Trace32%20JTAG访问PHY技术指南.md)
 - [TRACE32 JTAG 访问 eFuse 技术指南](TRACE32%20JTAG访问eFuse技术指南.md)
 
