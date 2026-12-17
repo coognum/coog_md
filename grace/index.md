@@ -8,6 +8,7 @@ status: active
 
 按技术主题查找笔记。新笔记放入对应目录，并在该目录的索引中登记。
 
+- [Bring-up](bringup/index.md) · GPIO26 主动下电与实板验证
 - [JTAG 调试](jtag/index.md) · TRACE32、OpenJTAG、OpenOCD、BootROM 调试、PHY（PCIe、C2C、UCIe）与 eFuse 访问
 - [主机内存访问](memory/index.md) · IMC2Host Memory 方案与验证
 - [PVT 监测](pvtc/index.md) · RT-Thread 驱动设计与实现
@@ -16,6 +17,7 @@ status: active
 ## IMC 子系统资料
 
 - [IMC 子系统 MAS v0.82](imc/Grace_imc_ss_mas_v0.82.docx)
+- [IMC MCU 参考手册](imc/Nuclei_Aigcic-grace_Reference_Manual.pdf) · Nuclei Aigcic-grace，第 14 章 LGPIO
 - 寄存器表（CSV） · [Global](imc/regbank/AIGCIC_IMC_global_reg.csv) · [System](imc/regbank/AIGCIC_IMC_sys_reg.csv) · [eFuse](imc/regbank/AIGCIC_IMC_efuse_reg.csv)
 
 ## 固件远程开发

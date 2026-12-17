@@ -1,12 +1,14 @@
 ---
 type: dashboard
 title: 近期上下文
-updated: 2026-12-13
+updated: 2026-12-17
 ---
 
 # 近期上下文
 
 ## 当前重点
+
+- [GPIO26 主动下电](../grace/bringup/shunt-down.md) 已实板验证，记录开漏输出条件、CLI 参数风险和寄存器读数。
 
 - [TRACE32 读写 Grace regbank](../grace/jtag/trace32_dbg.md)（Core 直连读写待实测）
 

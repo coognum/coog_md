@@ -5,6 +5,10 @@ title: 知识库维护日志
 
 # 维护日志
 
+## 2026-12-17
+
+- 新建 [Grace Bring-up](../grace/bringup/index.md)，记录 [GPIO26 主动下电](../grace/bringup/shunt-down.md) 实测与固件实现，将 [MCU 参考手册](../grace/imc/Nuclei_Aigcic-grace_Reference_Manual.pdf) 与 IMC MAS 一同归档。
+
 ## 2026-12-13
 
 - 整理 [TRACE32 读写 Grace regbank](../grace/jtag/trace32_dbg.md)，区分 Core MMIO 与独立 JTAG2APB 访问。
