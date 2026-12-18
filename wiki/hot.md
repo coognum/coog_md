@@ -1,13 +1,14 @@
 ---
 type: dashboard
 title: 近期上下文
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # 近期上下文
 
 ## 当前重点
 
+- [Grace I²C Bring-up](../grace/bringup/i2c.md) 记录双字节读报 8 后持续报 7 的复现步骤、接收时序修复和 PIN8 门限配置。
 - [GPIO26 主动下电](../grace/bringup/shunt-down.md) 已实板验证，记录开漏输出条件、CLI 参数风险和寄存器读数。
 
 - [TRACE32 读写 Grace regbank](../grace/jtag/trace32_dbg.md)（Core 直连读写待实测）

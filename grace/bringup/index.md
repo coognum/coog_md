@@ -1,10 +1,14 @@
 ---
 type: index
 title: Grace Bring-up
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Grace Bring-up
+
+## I²C
+
+- [I²C Bring-up 排障记录](i2c.md) · 双字节读取、错误恢复及 PIN8 超温保护
 
 ## 电源控制
 

@@ -1,0 +1,64 @@
+---
+title: Grace I²C Bring-up 排障记录
+updated: 2026-12-18
+---
+
+# Grace I²C Bring-up 排障记录
+
+本次遇到两种现象。写 CT7432 量程后串口失去响应，优先查 PIN8 和 CPLD 下电记录。串口仍能执行命令、双字节读报 8 后连续报 7，则先查 I²C 接收结束时序和错误恢复。两者需要分别验证。
+
+## 双字节读取报错
+
+以下是同一次实板测试的执行顺序。保留最后一次单字节读，用它判断前一次失败是否影响后续访问。
+
+| 命令 | 实测结果 |
+| --- | --- |
+| `agc i2c -o 0 -a 1 0x4c -r 0x00 -l 1` | `0x58`，若 RANGE=1，整数部分为 24°C |
+| `agc i2c -o 0 -a 1 0x4c -r 0x00 -l 2` | 8，RT_EIO |
+| `agc i2c -o 0 -a 1 0x4c -r 0xfe -l 1` | 7，RT_EBUSY。另一轮故障前读取该地址为 `0x59` |
+
+`agc sensor -o 0` 依次读 Local、Remote1、Remote2 的 0x00、0x01、0x23，每次两字节。Local 与表中第二条命令均经 hal_i2c_read，先写寄存器地址，再用重复 START 读数据。三路分别报 8、7、7。直接用 I²C 命令也能复现，排查应从温度换算之前开始。
+
+`agc sensor -o 1` 在 I²C0、0x40 读电压寄存器 0x02 时已报 7，尚未读到电流和功率。该控制器独立于 I²C1，应单查启动时功耗传感器的双字节厂商 ID 读取及校准结果。板级调用未检查初始化返回值。
+
+### 接收结束时序
+
+故障版本在取出前一个字节后才设置末字节 NACK 和 STOP。硬件可能已经推进接收，软件错过设置时机（inferred）。尚无波形证明首次错误发生在哪个阶段。
+
+FW `dae4156b` 的 drv_i2c_read_msg 按长度处理。
+
+- 单字节仍手动设置 NACK 和 STOP，读取后等待 STOP 完成。
+- 多字节先写 RX_SIZE，再使能 AUTO_END 并切换到读方向。取完数据后等待 BUSY 清零，检查剩余计数为零，恢复原来的 AUTO_END、方向和 ACK 配置。
+
+### 为什么后续持续报 7
+
+驱动的 7 表示恢复路径返回 RT_EBUSY，单凭返回码无法断定 BUSY 位持续为 1。普通轮询耗尽返回 2（RT_ETIMEOUT）。
+
+1. 传输出错且 bus_active 为真时，drv_i2c_transfer 尝试恢复，但丢弃恢复返回值，外层仍看到首次错误。8 可能来自总线错误、仲裁丢失或数据 NACK 等。
+2. 仅本次已启动传输、仍是主机且未丢失仲裁等条件满足时才请求 STOP。恢复最多轮询 65536 次。BUSY、MASTER_STATE 或 STOP 任何一项未清零，都会在 soft reset 之前返回 7。角色异常或恢复后再次忙也能返回 7。
+3. 下次访问若仍有故障或角色异常，入口调用 drv_i2c_recover(reg, RT_FALSE)，不会重新发送 STOP。若只有 BUSY，则走普通空闲等待。
+
+建议在首次错误和恢复退出时分别记录控制器号、传输阶段、原始 STATUS、SETUP、RX_SIZE、原始错误和恢复返回值。同步采集 SDA/SCL，区分外设拉低、其他主机占用和内部状态机异常。丢失仲裁时不能强发 STOP。忙时强制复位或 GPIO 清总线尚未实施，需先确认 IP 约束和总线所有权。
+
+## CT7432 切换量程后疑似下电
+
+实板曾向 I²C1、0x4C 的 CONFIG1（0x03）写 0x04，CLI 报写成功并返回提示符。之后失去响应的原因仍为 unverified。按板端反馈，CPLD 监控 PIN8。若高限仍是默认 0x55，RANGE 从 0 切到 1 后阈值会从 85°C 降到 21°C，室温即可触发报警。报警导致 CPLD 下电为 inferred，需核对 PIN8、供电使能时序及 CPLD 锁存原因。
+
+PIN8 在 CONFIG1 bit5 为 0 时输出 ALERT，为 1 时输出 THERM2。两者使用相同高限。ALERT 还可能因低温或远端二极管开路触发。PIN7 的 THERM 使用独立门限 0x20、0x19、0x1A，本次未写入。
+
+固件最终目标为 **65°C**。每次初始化都写 Local、Remote1、Remote2 高限 MSB（0x05、0x07、0x15），保留 CONFIG1 其他位。下表假设小数位为默认零，驱动未改写小数位和低限。
+
+| 目标模式 | 编码 | 执行顺序 |
+| --- | --- | --- |
+| Normal | 0x41 | 若需切换，先清 RANGE，再写高限 |
+| Extended | 0x81 | 先写高限，成功后按需置 RANGE |
+
+各寄存器分次写入，无回读或回滚。普通模式下预写扩展编码时的引脚行为仍待实测。不要在带自动下电保护的板上单独切换 RANGE 来复现。
+
+## 回归与证据
+
+恢复分支后的 IMC 编译和链接通过。修复后完整实板日志、异常恢复效果和下电因果均为 unverified。回归时记录板号、镜像提交和启动日志，重跑表中三条命令，确认连续双字节读成功且后续单字节读仍可用。再核对三路温度和电压、电流幅值、功率（mV、mA、mW），并读回 CONFIG1、高限和 PIN8 电平。
+
+- 实板证据来自 2026-12-18 提供的 AGC 串口日志。故障镜像的精确提交未记录。
+- FW `dae4156b`，相对固件仓库的 `aigc_sdk/grace/`，见 `drivers/i2c/drv_i2c.c` 第 476–638 行、`hal/i2c/device/hal_temp_sensor.{c,h}`、`hal/i2c/device/hal_power_sensor.c` 和 `board/imc/src/board.c`。命令见固件根目录下 `test/agc_cli/grace/agc_{i2c,sensor}.c`，错误码见 `rtthread/include/rtdef.h`。
+- 器件依据为 CT7432AMMR.pdf，SENSYLINK Ver.1.1，第 16、21、23、29–33 页。
