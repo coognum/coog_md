@@ -255,7 +255,7 @@ DO soc_jtag_reg.cmm READ <32位地址>
 DO pcie_phy_jtag.cmm IDCODE
 ```
 
-将返回的 IDCODE 与目标 PCIe PHY 的预期值核对，随后可用 `READ` 读取已知值寄存器。[PCIe PHY 脚本](pcie_phy_jtag.cmm) · [PHY 调试指南](Trace32%20JTAG访问PHY技术指南.md)
+将返回的 IDCODE 与目标 PCIe PHY 的预期值核对，随后可用 `READ` 读取已知值寄存器。[PCIe PHY 脚本](trace32脚本/pcie_phy_jtag.cmm) · [PHY 调试指南](Trace32%20JTAG访问PHY技术指南.md)
 
 #### 3. 从回读结果定位故障
 

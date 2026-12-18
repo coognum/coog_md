@@ -8,7 +8,7 @@ status: unverified
 
 Bring-up 时，如果 IMC 没有启动日志，先用 TRACE32 接入 IMC 的 JTAG，暂停目标核并读取 PC（程序计数器）。用目标版本的反汇编清单核对 PC 和指令，判断当前停在入口向量、`_start` 启动汇编，还是 BootROM C 代码。
 
-实芯片的启动进度和断点以 [v1.0.0 BootROM 反汇编清单](gpu_fw_v1.0.0-grace-debug-bootrom.txt) 为准。第 6 节的仿真现场使用 `fad8143`。板级接线、JTAG 参数和复位行为仍待实机验证（`unverified`）。
+实芯片的启动进度和断点以 [v1.0.0 BootROM 反汇编清单（历史版本）](https://github.com/coognum/coog_md/blob/d83acfd6cc3769508753fc928b7276f6a744d646/grace/jtag/gpu_fw_v1.0.0-grace-debug-bootrom.txt) 为准。第 6 节的仿真现场使用 `fad8143`。板级接线、JTAG 参数和复位行为仍待实机验证（`unverified`）。
 
 ## 1. 接到 IMC CPU 的 JTAG
 
@@ -67,7 +67,7 @@ TRACE32 的 `X0`–`X31` 是 32 位整数寄存器编号。下表列出标准 RI
 
 ## 3. 用 PC 判断启动进度
 
-下表按实芯片的 [v1.0.0 反汇编清单](gpu_fw_v1.0.0-grace-debug-bootrom.txt) 列出关键位置。查 PC 时匹配清单中带冒号的**指令地址**。例如，`0x028000F8` 搜 `28000f8:`，可看到 `jal` 跳到 `0x02803442 <br_main>`。区间内以清单列出的指令起始地址为准，压缩指令可占 2 字节。
+下表按实芯片的 [v1.0.0 反汇编清单（历史版本）](https://github.com/coognum/coog_md/blob/d83acfd6cc3769508753fc928b7276f6a744d646/grace/jtag/gpu_fw_v1.0.0-grace-debug-bootrom.txt) 列出关键位置。查 PC 时匹配清单中带冒号的**指令地址**。例如，`0x028000F8` 搜 `28000f8:`，可看到 `jal` 跳到 `0x02803442 <br_main>`。区间内以清单列出的指令起始地址为准，压缩指令可占 2 字节。
 
 | PC 或观测                         | 清单对应位置                                                                           | 现场判读                                                                                                                          |
 | ------------------------------ | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -102,7 +102,7 @@ TRACE32 的 `X0`–`X31` 是 32 位整数寄存器编号。下表列出标准 RI
 
 ## 6. fad8143 仿真现场示例
 
-本次 TRACE32 寄存器截图显示 `PC = 0x028022AE`、`X1/ra = 0x028001BC`、`PRIV M`。该仿真版本的 `br_main` 入口是 `0x028035D4`。对照 [fad8143 反汇编](gpu_fw_fad8143-grace-debug-bootrom.txt) 的 `.text`：
+本次 TRACE32 寄存器截图显示 `PC = 0x028022AE`、`X1/ra = 0x028001BC`、`PRIV M`。该仿真版本的 `br_main` 入口是 `0x028035D4`。对照 [fad8143 反汇编（历史版本）](https://github.com/coognum/coog_md/blob/d83acfd6cc3769508753fc928b7276f6a744d646/grace/jtag/gpu_fw_fad8143-grace-debug-bootrom.txt) 的 `.text`：
 
 - `0x028022AE` 是 `memset+0x1E`，指令为 `lw a5,-20(s0)`，位于逐字节写入循环中。
 - `0x028001BC` 是 `br_cli` 中 `0x028001B8: jal 0x02802290 <memset>` 的返回地址。结合 PC 和 `ra`，现场与 `br_cli` 调用 `memset` 清缓冲区吻合（`inferred`）。

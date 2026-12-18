@@ -6,7 +6,7 @@ status: unverified
 
 # GraceC 第三组 SOC JTAG 访问 PHY
 
-[pcie_phy_jtag.cmm](pcie_phy_jtag.cmm) 用于选通单个 PCIe PHY 后探测链路、读取 IDCODE 和访问 CRSEL。脚本待在 TRACE32 和目标硬件上验证。
+[pcie_phy_jtag.cmm](trace32脚本/pcie_phy_jtag.cmm) 用于选通单个 PCIe PHY 后探测链路、读取 IDCODE 和访问 CRSEL。脚本待在 TRACE32 和目标硬件上验证。
 
 ## 1. 接线和选路
 
@@ -56,14 +56,14 @@ chain1 第一位为 0 时，可重扫 chain1 等待有效。验证时用已知�
 
 ## 4. 访问 C2C Altaria PHY CSR
 
-[C2C_phy_jtag.cmm](C2C_phy_jtag.cmm) 适用于采用 ZeusCORE100 SF5 Altaria x4 TAP 协议的 C2C PHY。先在板卡或 HAPS 端按第 1 节选通单个 C2C TAP 和对应 TDO，再在 TRACE32 切到脚本目录执行：
+[c2c_phy_jtag.cmm](trace32脚本/c2c_phy_jtag.cmm) 适用于采用 ZeusCORE100 SF5 Altaria x4 TAP 协议的 C2C PHY。先在板卡或 HAPS 端按第 1 节选通单个 C2C TAP 和对应 TDO，再在 TRACE32 切到脚本目录执行：
 
 ```text
-DO C2C_phy_jtag.cmm IDCODE
-DO C2C_phy_jtag.cmm READ <0xCSR地址>
-DO C2C_phy_jtag.cmm WRITE <0xCSR地址> <0x数据>
-DO C2C_phy_jtag.cmm INIT_READ <0xCSR地址>
-DO C2C_phy_jtag.cmm INIT_WRITE <0xCSR地址> <0x数据>
+DO c2c_phy_jtag.cmm IDCODE
+DO c2c_phy_jtag.cmm READ <0xCSR地址>
+DO c2c_phy_jtag.cmm WRITE <0xCSR地址> <0x数据>
+DO c2c_phy_jtag.cmm INIT_READ <0xCSR地址>
+DO c2c_phy_jtag.cmm INIT_WRITE <0xCSR地址> <0x数据>
 ```
 
 地址是 PHY 寄存器表给出的 32 位 CSR 地址，直接进入 `CSR_ACCESS[63:32]`。手册图 81 用 Common Block 的 `0x170` 展示帧编码。实际验证用对应实例中复位值已知的只读 CSR。
@@ -119,7 +119,7 @@ Synopsys PCIe 5 PHY x4 for SS 5LPE Databook（2.03a_cust5）§4.14.2、图 4-24 
 | `0x4000880`，`JTAG_CTRL`，RW | bit 0 / 1 / 2 / 3 | 分别使能 Buffer Die / PCIe / SerDes / UCIe 广播 |
 | `0x4000700`，`STRAP_INFO`，RO | `jtag_tap_en_sel[25:21]` | 回读 `io_jtag_soc_tap_en[4:0]` 对应的选路值，计算式为 `(STRAP_INFO >> 21) & 0x1F` |
 
-1. **进入 IMC 寄存器通路。** 确认 IMC 已释放复位且有可用时钟。在 TCK 停止时通过板级 PAD 或 HAPS 控制端将 `io_jtag_soc_tap_en` 设为 `0x02`，选通 SoC regbank JTAG2APB。用 [soc_jtag_reg.cmm](soc_jtag_reg.cmm) 读取 `0x4000700`，检查 `[25:21]` 是否为 `0x02`，再读取 `0x4000880` 保存原值。选路由 PAD 或平台控制端设置，`STRAP_INFO` 字段只读。
+1. **进入 IMC 寄存器通路。** 确认 IMC 已释放复位且有可用时钟。在 TCK 停止时通过板级 PAD 或 HAPS 控制端将 `io_jtag_soc_tap_en` 设为 `0x02`，选通 SoC regbank JTAG2APB。用 [soc_jtag_reg.cmm](trace32脚本/soc_jtag_reg.cmm) 读取 `0x4000700`，检查 `[25:21]` 是否为 `0x02`，再读取 `0x4000880` 保存原值。选路由 PAD 或平台控制端设置，`STRAP_INFO` 字段只读。
 2. **打开目标组广播。** PCIe 掩码为 `0x2`。以旧值按位或掩码得到新值，用 `WRITE` 写回 `0x4000880`，再读回核对目标位。保留其余位。
 3. **下发相同配置。** 停 TCK，将 PAD 切到组内一个目标，例如 PCIe PHY0 的 `0x04`，并接好该路 TDO。对 PCIe PHY 确认 `cr_para_sel=0`。用 PCIe 脚本发出要广播的 `WRITE`。所有已使能的 PCIe TAP 接收同一写帧，当前 TDO 回显只对应所选路径。
 4. **关闭广播。** 停 TCK，切回 `0x02`。重新读取 `0x4000880`，将当前值与 `0xFFFFFFFD` 按位与，写回并确认 bit 1 已清零。
