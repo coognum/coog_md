@@ -5,13 +5,30 @@ title: 知识库维护日志
 
 # 维护日志
 
+## 2026-12-21
+
+- [Grace I²C 接收时序对比](../grace/bringup/i2c.md#手动-nackstop-与-auto_end-的时序对比) 记录手动结束与 AUTO_END 的寄存器操作顺序、实板回归结果和待验证的采样时机。
+
 ## 2026-12-18
 
 - [Grace I²C Bring-up](../grace/bringup/i2c.md) 记录双字节读报 8 后持续报 7 的复现步骤、接收时序修复和 PIN8 门限配置。
+- 根据远程主机只读核查结果，整理 [Windows 串口转 Telnet 部署与验收](topics/windows-serial-telnet.md)，区分实测配置与新机部署建议。
 
 ## 2026-12-17
 
 - 新建 [Grace Bring-up](../grace/bringup/index.md)，记录 [GPIO26 主动下电](../grace/bringup/shunt-down.md) 实测与固件实现，将 [MCU 参考手册](../grace/imc/Nuclei_Aigcic-grace_Reference_Manual.pdf) 与 IMC MAS 一同归档。
+
+## 2026-12-15
+
+- 对照 116 上的 FW、Board Cap 与 PM Entry，新增 [Grace IMC I²C 外设驱动方案](../grace/imc/i2c-peripherals.md)，记录 PM sheet 长度不匹配和路由复制长度问题。
+
+- 追踪 [Board Cap 到 PLL 寄存器](../grace/imc/clock-reset.md#从-board-cap-到-pll-寄存器)，对照 116 的工作簿、独立表和 v1.1.2 完整镜像，记录同版本号下的 sheet 长度差异。
+
+- 补充 [FW 复位调用与完成检查](../grace/imc/clock-reset.md#fw-的复位调用与完成检查)，区分可选握手、PE 隔离超时和释放后单次采样。
+
+- 对照 116 的 Loader 与 FW 源码，补充 [PLL 参数搜索](../grace/imc/clock-reset.md#116-上的-loader-与-fw-如何选参)、分频编码和 14 nm 电压约束。
+
+- 新增 [Grace 时钟与复位](../grace/imc/clock-reset.md)，保留六张对照图，记录单 die 的 4 个 Cluster、IMC 与 Fabric PLL 均位于 IMC 子系统及失锁自动切回参考钟的行为，保留复位计数窗口差异。
 
 ## 2026-12-13
 

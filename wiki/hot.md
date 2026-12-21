@@ -9,7 +9,11 @@ updated: 2026-12-18
 ## 当前重点
 
 - [Grace I²C Bring-up](../grace/bringup/i2c.md) 记录双字节读报 8 后持续报 7 的复现步骤、接收时序修复和 PIN8 门限配置。
+- [Windows 串口转 Telnet](topics/windows-serial-telnet.md) 可直接交给 AI 在新主机上部署，含原程序复用和独立实现两条路径。
 - [GPIO26 主动下电](../grace/bringup/shunt-down.md) 已实板验证，记录开漏输出条件、CLI 参数风险和寄存器读数。
+
+- [Grace IMC I²C 外设驱动方案](../grace/imc/i2c-peripherals.md) 记录四路总线、六个 PMIC 位点及八条电源轨，标明当前启动路径和 PM 表接入缺口。
+- [Grace 时钟与复位](../grace/imc/clock-reset.md) 对照飞书原图、IMC MAS v0.82 和寄存器表，记录 PLL 切换条件及复位完成检查。
 
 - [TRACE32 读写 Grace regbank](../grace/jtag/trace32_dbg.md)（Core 直连读写待实测）
 

@@ -9,11 +9,13 @@ updated: 2026-12-17
 
 ## 使用 CLI
 
+以下命令适用于入口改名后的固件。使用 `agc gpio -h` 查看帮助，单独输入 `agc gpio` 不触发下电。
+
 > [!warning] 执行后可能立即掉电
 > 先保存日志并停止写入。命令没有二次确认，串口可能来不及返回。通用解析器使用 `atoi()`，模拟测试中 `-o abc` 也会被解析为 0。不要用非法参数在实板上试错。
 
 ```bash
-agc poweroff -o 0
+agc gpio -o 0
 ```
 
 ## 上层调用
@@ -50,7 +52,7 @@ rt_err_t ret = hal_gpio_shunt_down();
 ## 实现与依据
 
 - 固件基线为 fw-02 分支 `shunt_down` 的提交 `5b8b6793`。在固件仓库执行 `git show 5b8b6793` 可查看完整改动。
-- `test/agc_cli/grace/agc_poweroff.c` 通过 SConscript 注册，沿用 `agc_reg.c` 的十进制解析。操作码为 0，仅要求 `-o`，参数掩码为 `0x1`。无需修改公共 CLI 框架。
+- `test/agc_cli/grace/agc_gpio.c`（在 `5b8b6793` 中为 `agc_poweroff.c`）通过 SConscript 注册，沿用 `agc_reg.c` 的十进制解析。操作码为 0，仅要求 `-o`，参数掩码为 `0x1`。无需修改公共 CLI 框架。
 - `aigc_sdk/grace/hal/gpio/hal_gpio.h` 定义 `HAL_GPIO_POWEROFF` 为 26 并声明接口。实现见同目录 `hal_gpio.c`，寄存器操作见 `aigc_sdk/grace/drivers/gpio/drv_gpio.c`。
 - [MCU 参考手册第 14 章](../imc/Nuclei_Aigcic-grace_Reference_Manual.pdf#page=298) 的表 14.4～14.6 定义模式与输出数据，[表 14.15](../imc/Nuclei_Aigcic-grace_Reference_Manual.pdf#page=301) 定义输出屏蔽位。
 - [SoC GPIO List](https://confluence.aigcic.com/display/SOC/soc+gpio+list) 的 PAD127 行说明外部上拉、mode0 和 CPLD 职责。[IMC System 寄存器表](../imc/regbank/AIGCIC_IMC_sys_reg.csv) 记录 IOMUX_PAD_MODE_SEL7。

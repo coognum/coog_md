@@ -30,6 +30,27 @@ FW `dae4156b` 的 drv_i2c_read_msg 按长度处理。
 - 单字节仍手动设置 NACK 和 STOP，读取后等待 STOP 完成。
 - 多字节先写 RX_SIZE，再使能 AUTO_END 并切换到读方向。取完数据后等待 BUSY 清零，检查剩余计数为零，恢复原来的 AUTO_END、方向和 ACK 配置。
 
+### 手动 NACK、STOP 与 AUTO_END 的时序对比
+
+两种方式期望的总线波形相同。以 TPA626（I²C0，7 位地址 `0x40`）读取 `0xFE` 为例，以下是预期顺序，尚无逻辑分析仪实测波形。地址和寄存器号由从机应答，两个数据字节由主机应答。
+
+```text
+START → 0x80 ACK → 0xFE ACK → repeated START → 0x81 ACK → 0x55 ACK → 0x49 NACK → STOP
+```
+
+**关键差异在于何时决定结束接收。** 手动方式由 CPU 根据还要从 FIFO 取几个字节来决定何时请求结束。AUTO_END 在接收开始前就把长度交给控制器，CPU 无需在两个字节之间改写 ACK 和 STOP。
+
+| 阶段 | 芯来 SDK 手动模式 | Grace 统一 AUTO_END 模式 |
+| --- | --- | --- |
+| 读地址应答后 | 关闭自动结束，允许 ACK，切换读方向 | 先写 `RX_SIZE=2`，再一次写 SETUP，同时允许 ACK、使能 AUTO_END、切换读方向 |
+| 第一个字节 | 等 RX FIFO 非空，取出 DATA0，软件剩余计数变为 1 | 等 RX FIFO 非空，取出 DATA0，无需修改 SETUP |
+| 最后一个字节 | 先写 NACK，再请求 STOP，随后等 FIFO 非空并取出 DATA1 | 直接等 FIFO 非空并取出 DATA1，控制器按预设长度结束传输 |
+| 完成判断 | 等待 `SETUP.STOP` 清零 | 等待 `BUSY=0`，核对 `RX_SIZE=0`，恢复原自动结束、方向和 ACK 配置，成功后清 EOT |
+
+表中先后顺序是 CPU 访问寄存器的顺序。**请求 STOP 和总线上出现 STOP 是两个时刻。** FIFO 非空只说明数据可取，BYTE_DONE 也没有给出状态机暂停的保证。单字节手动读在切换方向后就请求 NACK 和 STOP，双字节读还要先等首字节入 FIFO 并取出，因此多了一段受轮询、调度和寄存器访问延迟影响的时间。AUTO_END 消除了这段软件配置时机的依赖。末字节 NACK 的具体采样时刻仍需抓波形确认。
+
+对照来源为芯来 `nuclei-sdk-1112` 的 `soc_test_cases/ns_core0/I2C/i2c0/I2C_eeprom_polling/eeprom.c`（`Eeprom_BufferRead`）和 `SoC/ns_core0/Common/Source/Drivers/ns_i2c.c`（`I2C_Read`），以及 2026-12-21 的 `fw-01/aigc_sdk/grace/drivers/i2c/drv_i2c.c`（`drv_i2c_read_msg`）。
+
 ### 待验证：手动 NACK 和 STOP 的采样时机
 
 2026-12-21 实板记录。芯来 SDK 的 I2C0 EEPROM 轮询示例 `Eeprom_BufferRead()` 在读取末字节前手动设置 NACK 和 STOP。推测（inferred）首字节进入 RX FIFO 后，硬件可能继续推进，CPU 取出首字节时未必还处于预期的控制窗口。NACK 或 STOP 究竟过早、过晚，或另有原因，均为 unverified。

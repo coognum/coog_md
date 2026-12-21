@@ -16,6 +16,8 @@ status: active
 
 ## IMC 子系统资料
 
+- [Grace IMC I²C 外设驱动方案](imc/i2c-peripherals.md) · 总线拓扑、Board Cap、PMIC 选型与电源轨路由
+- [Grace 时钟与复位](imc/clock-reset.md) · 时钟树、PLL 调频、复位握手与状态排查
 - [IMC 子系统 MAS v0.82](imc/Grace_imc_ss_mas_v0.82.docx)
 - [IMC MCU 参考手册](imc/Nuclei_Aigcic-grace_Reference_Manual.pdf) · Nuclei Aigcic-grace，第 14 章 LGPIO
 - 寄存器表（CSV） · [Global](imc/regbank/AIGCIC_IMC_global_reg.csv) · [System](imc/regbank/AIGCIC_IMC_sys_reg.csv) · [eFuse](imc/regbank/AIGCIC_IMC_efuse_reg.csv)
