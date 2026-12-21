@@ -1,6 +1,6 @@
 ---
 title: Grace I²C Bring-up 排障记录
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 # Grace I²C Bring-up 排障记录
@@ -29,6 +29,22 @@ FW `dae4156b` 的 drv_i2c_read_msg 按长度处理。
 
 - 单字节仍手动设置 NACK 和 STOP，读取后等待 STOP 完成。
 - 多字节先写 RX_SIZE，再使能 AUTO_END 并切换到读方向。取完数据后等待 BUSY 清零，检查剩余计数为零，恢复原来的 AUTO_END、方向和 ACK 配置。
+
+### 待验证：手动 NACK 和 STOP 的采样时机
+
+2026-12-21 实板记录。芯来 SDK 的 I2C0 EEPROM 轮询示例 `Eeprom_BufferRead()` 在读取末字节前手动设置 NACK 和 STOP。推测（inferred）首字节进入 RX FIFO 后，硬件可能继续推进，CPU 取出首字节时未必还处于预期的控制窗口。NACK 或 STOP 究竟过早、过晚，或另有原因，均为 unverified。
+
+**已有证据**（本次会话串口日志与 `fw-01` 工作区 `drivers/i2c/drv_i2c.c`，测试改动未提交）
+
+- I²C0 读 TPA626 时，手动结束出现 `ret=8 status=0xd0009011`（BUS_ERROR）。增加 BYTE_DONE 置位、清零等待后，另一次在 `stage=rx2` 超时，`status=0x00009000 stop=0`。当时总线空闲、RX FIFO 空，不能据此确定线上发了几个字节。
+- 后续单、多字节统一先写 RX_SIZE，再使能 AUTO_END 并切换读方向。正常双字节快照中，取出两字节后的剩余计数依次为 2、1，BUSY 清零后为 0 且 EOT=1。计数更新与软件取数不同步，尚不能证明手动模式的采样时刻。
+- AUTO_END 早期曾出现超时和错误值。后续 TPA626 保留和移除快照各 1000 次均返回 `0x55 0x49`。移除快照后与 I²C1 CT7432（0x4C，0xFE 返回 0x59）交替读各 1000 次也通过。仅统计参数和结果可核对的命令，未覆盖同一控制器切换长度。
+
+**后续实验**（尚未执行，保留 AUTO_END 为对照）
+
+- [ ] 固定 `agc i2c -o 0 -a 0 0x40 -r 0xfe -l 2`。首字节出 FIFO 后延时 0、1、5、10、20、40、60、80、100、150 µs，再设置 NACK、STOP。先小样本，能正常恢复再扩至每组 1000 次。分别统计错误值、超时、BUS_ERROR、ARB_LOST 和 FIFO 满。无法恢复即暂停，丢失仲裁时不强发 STOP。
+- [ ] 对比 SDK 分两次写、一次写 SETUP 同时配置 NACK 和 STOP、先 NACK 再取末字节后发 STOP。保持总线频率和负载一致，记录实测 SCL。观察成功窗口是否随 SCL 周期变化。
+- [ ] 接逻辑分析仪抓 SDA/SCL，用空闲 GPIO 标记首字节出 FIFO、请求 NACK 和 STOP。另做首字节入 FIFO 后暂不读 RXDATA 的有界实验，观察 SCL 是否继续。核对两个第九时钟的应答、STOP 位置及有无第三字节。若线上两字节和结束时序均正确而软件超时，转查 FIFO 和轮询逻辑。
 
 ### 为什么后续持续报 7
 
