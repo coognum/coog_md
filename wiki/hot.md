@@ -1,12 +1,14 @@
 ---
 type: dashboard
 title: 近期上下文
-updated: 2026-12-18
+updated: 2026-12-22
 ---
 
 # 近期上下文
 
 ## 当前重点
+
+- [Grace PMIC 实板调试](../grace/bringup/pmic.md) 已核对一供 8 条 Rail 的电压、电流换算。二供仍为默认值，待实测。待查 Rail 1 电流波动、功率偏差与 I²C 超时。
 
 - [Grace I²C Bring-up](../grace/bringup/i2c.md) 记录双字节读报 8 后持续报 7 的复现步骤、接收时序修复和 PIN8 门限配置。
 - [Windows 串口转 Telnet](topics/windows-serial-telnet.md) 可直接交给 AI 在新主机上部署，含原程序复用和独立实现两条路径。

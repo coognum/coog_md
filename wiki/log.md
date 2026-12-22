@@ -5,6 +5,10 @@ title: 知识库维护日志
 
 # 维护日志
 
+## 2026-12-22
+
+- 新增 [Grace PMIC 实板调试记录](../grace/bringup/pmic.md)，保存 Entry Table 版本差异、指数对照实验及一供 8 条 Rail 原始读数，登记二供默认参数待验证项，标明旧版 I²C 文档的适用范围。
+
 ## 2026-12-21
 
 - [Grace I²C 接收时序对比](../grace/bringup/i2c.md#手动-nackstop-与-auto_end-的时序对比) 记录手动结束与 AUTO_END 的寄存器操作顺序、实板回归结果和待验证的采样时机。
