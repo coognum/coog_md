@@ -1,9 +1,11 @@
 ---
 title: Grace I²C Bring-up 排障记录
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 # Grace I²C Bring-up 排障记录
+
+若 PMBus 偶发返回 2，日志显示 `mask=0x10 want=1` 且恢复成功，见 [BYTE_DONE 超时复盘与双 Die 验证](pmic.md#byte_done-超时复盘)。下文记录的是更早的接收结束与恢复问题。
 
 本次遇到两种现象。写 CT7432 量程后串口失去响应，优先查 PIN8 和 CPLD 下电记录。串口仍能执行命令、双字节读报 8 后连续报 7，则先查 I²C 接收结束时序和错误恢复。两者需要分别验证。
 
