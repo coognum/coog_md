@@ -1,10 +1,14 @@
 ---
 type: index
 title: Grace Bring-up
-updated: 2026-12-22
+updated: 2026-12-29
 ---
 
 # Grace Bring-up
+
+## 串口调试
+
+- [USART 启动阶段接收中断风暴](usart-rx-interrupt-storm.md) · 默认接收回调、J55 上拉与 I03 启动输入实测
 
 ## I²C
 

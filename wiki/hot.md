@@ -1,12 +1,14 @@
 ---
 type: dashboard
 title: 近期上下文
-updated: 2026-12-22
+updated: 2026-12-29
 ---
 
 # 近期上下文
 
 ## 当前重点
+
+- [USART 启动中断风暴](../grace/bringup/usart-rx-interrupt-storm.md) 最终采用驱动默认回调读取并丢弃启动期数据，Shell 线程运行后接管。I03 Die0 IMC 两轮输入未复现卡死，板上镜像、CP Master 与 J55 上拉效果待核实。
 
 - [Grace PMIC 实板调试](../grace/bringup/pmic.md) 已核对一供 8 条 Rail 的电压、电流换算。二供仍为默认值，待实测。待查 Rail 1 电流波动、功率偏差与 I²C 超时。
 

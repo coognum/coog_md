@@ -5,6 +5,10 @@ title: 知识库维护日志
 
 # 维护日志
 
+## 2026-12-29
+
+- 更新 [USART 启动阶段接收中断风暴](../grace/bringup/usart-rx-interrupt-storm.md)，记录最终采用的 `drv_usart_default_rx_ind`、RXIP 撤销条件及两端启动时序，补充 J55 硬件核查方法、I03 COM14 两轮输入结果与镜像验证边界。
+
 ## 2026-12-22
 
 - 新增 [Grace PMIC 实板调试记录](../grace/bringup/pmic.md)，保存 Entry Table 版本差异、指数对照实验及一供 8 条 Rail 原始读数，登记二供默认参数待验证项，标明旧版 I²C 文档的适用范围。
